@@ -1,132 +1,111 @@
-<p align="center"> 
-  <br/>
-  <a href="https://opensource.org/license/agpl-v3"><img src="https://img.shields.io/badge/License-AGPL_v3-blue.svg?color=3F51B5&style=for-the-badge&label=License&logoColor=000000&labelColor=ececec" alt="License: AGPLv3"></a>
-  <a href="https://discord.immich.app">
-    <img src="https://img.shields.io/discord/979116623879368755.svg?label=Discord&logo=Discord&style=for-the-badge&logoColor=000000&labelColor=ececec" alt="Discord"/>
-  </a>
-  <br/>
-  <br/>
-</p>
+# Your own photo server on Windows
 
-<p align="center">
-  <picture>
-    <img
-      src="design/immich-logo-stacked-light.svg"
-      alt="Immich Logo"
-      width="300"
-    />
-  </picture>
-</p>
-<h3 align="center">High performance self-hosted photo and video management solution</h3>
-<br/>
-<a href="https://immich.app">
-<img src="design/immich-screenshots.png" title="Main Screenshot">
-</a>
-<br/>
+**Next, next, next, and your PC is a private photo server.** No Docker, no separate server, no monthly fee.
 
-<p align="center">
-  <a href="readme_i18n/README_ca_ES.md">Català</a>
-  <a href="readme_i18n/README_es_ES.md">Español</a>
-  <a href="readme_i18n/README_fr_FR.md">Français</a>
-  <a href="readme_i18n/README_it_IT.md">Italiano</a>
-  <a href="readme_i18n/README_ja_JP.md">日本語</a>
-  <a href="readme_i18n/README_ko_KR.md">한국어</a>
-  <a href="readme_i18n/README_de_DE.md">Deutsch</a>
-  <a href="readme_i18n/README_nl_NL.md">Nederlands</a>
-  <a href="readme_i18n/README_tr_TR.md">Türkçe</a>
-  <a href="readme_i18n/README_zh_CN.md">简体中文</a>
-  <a href="readme_i18n/README_zh_TW.md">正體中文</a>
-  <a href="readme_i18n/README_uk_UA.md">Українська</a>
-  <a href="readme_i18n/README_ru_RU.md">Русский</a>
-  <a href="readme_i18n/README_bg_BG.md">Български</a>
-  <a href="readme_i18n/README_pl_PL.md">Polski</a>
-  <a href="readme_i18n/README_pt_BR.md">Português Brasileiro</a>
-  <a href="readme_i18n/README_sv_SE.md">Svenska</a>
-  <a href="readme_i18n/README_ar_JO.md">العربية</a>
-  <a href="readme_i18n/README_vi_VN.md">Tiếng Việt</a>
-  <a href="readme_i18n/README_th_TH.md">ภาษาไทย</a>
-  <a href="readme_i18n/README_ml_IN.md">മലയാളം</a>
-</p>
+This is the open-source photo server [Immich](https://github.com/immich-app/immich), packed as a normal Windows app, with extra features for people who already have folders full of photos.
 
+### [Download for Windows](https://github.com/12thpassengineer/immich/releases/latest/download/Photo-Server-Setup.exe)
 
-> [!WARNING]
-> ⚠️ Always follow [3-2-1](https://www.backblaze.com/blog/the-3-2-1-backup-strategy/) backup plan for your precious photos and videos!
-> 
- 
+Free, and you don't need a GitHub account. [What's in this version](https://github.com/12thpassengineer/immich/releases/latest)
 
-> [!NOTE]
-> You can find the main documentation, including installation guides, at https://immich.app/.
+> **This is a test version.** Try it with copies of your photos first, and always keep a backup on another drive.
 
-## Links
+![The app while it runs: the address for your phone, and what it uses of the PC](windows/images/6-home.png)
 
-- [Documentation](https://docs.immich.app/)
-- [About](https://docs.immich.app/overview/introduction)
-- [Installation](https://docs.immich.app/install/requirements)
-- [Roadmap](https://immich.app/roadmap)
-- [Demo](#demo)
-- [Features](#features)
-- [Translations](https://docs.immich.app/developer/translations)
-- [Contributing](https://docs.immich.app/overview/support-the-project)
+_The pictures on this page show example data._
 
-## Demo
+## What you need
 
-Access the demo [here](https://demo.immich.app). For the mobile app, you can use `https://demo.immich.app` for the `Server Endpoint URL`.
+|              | At least                              | Better          |
+| ------------ | ------------------------------------- | --------------- |
+| Windows      | Windows 10 (version 1903) or 11, 64-bit | Windows 11    |
+| Processor    | 2 cores                               | 4 cores         |
+| Memory       | 6 GB                                  | 8 GB or more    |
+| Free space   | 10 GB, plus room for your photos      | An SSD          |
 
-### Login credentials
+A graphics card is optional. It makes converting videos faster.
 
-| Email           | Password |
-| --------------- | -------- |
-| demo@immich.app | demo     |
+## Install it
 
-## Features
+1. **[Download the installer](https://github.com/12thpassengineer/immich/releases/latest/download/Photo-Server-Setup.exe)** and open it.
+2. Windows may say **"Windows protected your PC"**, because the installer isn't signed yet. Choose **More info**, then **Run anyway**. The release page has a checksum if you want to verify your download.
+3. Follow the installer. It doesn't need an administrator password.
 
-| Features                                     | Mobile | Web |
-| :------------------------------------------- | ------ | --- |
-| Upload and view videos and photos            | Yes    | Yes |
-| Auto backup when the app is opened           | Yes    | N/A |
-| Prevent duplication of assets                | Yes    | Yes |
-| Selective album(s) for backup                | Yes    | N/A |
-| Download photos and videos to local device   | Yes    | Yes |
-| Multi-user support                           | Yes    | Yes |
-| Album and Shared albums                      | Yes    | Yes |
-| Scrubbable/draggable scrollbar               | Yes    | Yes |
-| Support raw formats                          | Yes    | Yes |
-| Metadata view (EXIF, map)                    | Yes    | Yes |
-| Search by metadata, objects, faces, and CLIP | Yes    | Yes |
-| Administrative functions (user management)   | No     | Yes |
-| Background backup                            | Yes    | N/A |
-| Virtual scroll                               | Yes    | Yes |
-| OAuth support                                | Yes    | Yes |
-| API Keys                                     | N/A    | Yes |
-| LivePhoto/MotionPhoto backup and playback    | Yes    | Yes |
-| Support 360 degree image display             | No     | Yes |
-| User-defined storage structure               | Yes    | Yes |
-| Public Sharing                               | Yes    | Yes |
-| Archive and Favorites                        | Yes    | Yes |
-| Global Map                                   | Yes    | Yes |
-| Partner Sharing                              | Yes    | Yes |
-| Facial recognition and clustering            | Yes    | Yes |
-| Memories (x years ago)                       | Yes    | Yes |
-| Offline support                              | Yes    | No  |
-| Read-only gallery                            | Yes    | Yes |
-| Stacked Photos                               | Yes    | Yes |
-| Tags                                         | No     | Yes |
-| Folder View                                  | Yes    | Yes |
+## Set it up
 
-## Translations
+### 1. It checks your PC
 
-Read more about translations [here](https://docs.immich.app/developer/translations).
+You see at once whether your PC can run it, and what would make it faster.
 
-<a href="https://hosted.weblate.org/engage/immich/">
-<img src="https://hosted.weblate.org/widget/immich/immich/multi-auto.svg" alt="Translation status" />
-</a>
+![The hardware check](windows/images/1-check.png)
 
-## Repository activity
+### 2. Add the photo folders you already have
 
-![Activities](https://repobeats.axiom.co/api/embed/9e86d9dc3ddd137161f2f6d2e758d7863b1789cb.svg "Repobeats analytics image")
+Your photos are shown from where they are. **Nothing is copied or moved**, and folders are read-only unless you change that.
 
-## Contributors
+![Adding a folder that already has photos](windows/images/2-folders.png)
 
-<a href="https://github.com/immich-app/immich/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=immich-app/immich" width="100%"/>
-</a>
+### 3. Choose where new photos go, and how much space they get
+
+Photos from phones, previews and the database all go in one folder, and all of it counts toward your limit. At the limit, backups stop and nothing is deleted.
+
+![The storage limit](windows/images/3-storage.png)
+
+### 4. Encrypt it, if you want
+
+An optional vault encrypts new photos, previews and the database. You choose whether it opens by itself or asks for a password every time.
+
+**Save the recovery key somewhere other than this PC.** If you lose both the password and the key, nobody can get your photos back.
+
+![The optional vault](windows/images/4-encryption.png)
+
+### 5. Decide how much of your PC it may use
+
+Set a limit for the processor, the memory and the graphics card, so your PC stays usable.
+
+![Limits for the processor, memory and graphics card](windows/images/5-performance.png)
+
+### 6. Connect your phone
+
+1. Install the **Immich** app from the App Store or Google Play.
+2. Connect the phone to the same Wi-Fi as your PC.
+3. Type the address that the app shows on its home page.
+
+If Windows blocks the phone, the home page tells you what to press.
+
+## What this version adds
+
+| Feature                         | What it does                                                                                       |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **A normal Windows app**        | Installs in a few clicks. Runs beside the clock if you want, and stops completely when you close it |
+| **Your existing folders**       | Shows photos from where they are, without copying them                                             |
+| **Folders on the website**      | Make, rename, move and delete real folders from the browser, only where you allow changes          |
+| **Sharing a folder**            | Share a whole folder with someone, without making an album. You choose what they may do            |
+| **Albums from folders**         | Turn one or many folders into albums at once                                                       |
+| **No double copies**            | A photo from your phone that is already in a connected folder isn't stored again                   |
+| **One storage folder**          | Everything is in one place, with one limit. A new installation finds it again                      |
+| **Encrypted vault**             | Optional, with a password and a recovery key                                                       |
+| **Resource limits**             | Limits for the processor, memory and graphics card, and a live view of what is used                |
+| **Locked settings**             | Only the admin can see or change them                                                              |
+
+Phone backup, timeline, map, albums, sharing links and much more come from Immich itself.
+
+## Good to know
+
+- **Your PC has to be on** for phones and browsers to connect.
+- **It works on your home network.** Reaching it from outside isn't included.
+- **It is not a backup by itself.** If that drive fails, the photos on it are gone.
+- **Emptying the trash deletes real files** in connected folders where you allowed changes.
+- **Face recognition and smart search are switched off** in this version.
+- Not tried on many PCs yet: the encrypted vault and the graphics card limit.
+- Folders you connected are not encrypted by the vault.
+
+## Where it comes from
+
+Almost everything here is the work of the [Immich](https://github.com/immich-app/immich) team and its contributors. This project packs Immich 4.0.1 for Windows, and has changed and added to it since December 2026. Most of those changes were written with the help of AI.
+
+**This is an unofficial version. It is not made, checked or supported by the Immich team**, so please don't ask them for help with it. Immich and its logo belong to their owners. If you like Immich, [support its makers](https://buy.immich.app).
+
+- **Licence:** [GNU AGPL v3](LICENSE), the same as Immich. You may use, study, share and change it, under that licence.
+- **Source code:** all of it is here. The Windows part is in the [`windows`](windows) folder.
+- **Other programs inside:** see the [list with their licences](windows/THIRD-PARTY.md).

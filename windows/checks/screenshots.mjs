@@ -34,7 +34,7 @@ const context = await browser.newContext({ viewport: { width: 1040, height: 760 
 const page = await context.newPage();
 page.setDefaultTimeout(20_000);
 const shoot = async (name) => {
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(output, `${name}.png`) });
   console.log(name);
 };
