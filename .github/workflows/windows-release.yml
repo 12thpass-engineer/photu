@@ -1,0 +1,30 @@
+name: Windows app release
+# Push a tag such as windows-test-1 to publish the newest installer that passed every check.
+on:
+  push:
+    tags: ['windows-*']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 100
+          persist-credentials: false
+      - shell: bash
+        run: |
+          set -euo pipefail
+          read -r run commit < <(gh run list --repo "$GITHUB_REPOSITORY" --workflow windows-app.yml --branch feature/windows-app --status success --limit 1 --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
+          # The installer has to be made from exactly the code that this tag publishes.
+          git diff --stat --exit-code "$commit" HEAD -- windows server web native packages i18n open-api design pnpm-lock.yaml ':!windows/images' ':!windows/checks' ':!windows/RELEASE.md'
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name Immich-Setup --dir installer
+          mv installer/Immich-Setup.exe Photo-Server-Setup.exe
+          sum=$(sha256sum Photo-Server-Setup.exe | cut -d' ' -f1)
+          { cat windows/RELEASE.md; printf '\nSHA-256 of the installer: `%s`\n' "$sum"; } > notes.md
+          gh release create "$GITHUB_REF_NAME" Photo-Server-Setup.exe --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "Test version ${GITHUB_REF_NAME##*-}" --notes-file notes.md

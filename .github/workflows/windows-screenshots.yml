@@ -1,0 +1,21 @@
+name: Windows app pictures
+on:
+  push:
+    branches: [feature/windows-app]
+    paths: ['windows/checks/screenshots.mjs']
+permissions:
+  contents: write # saves the pictures to this branch
+jobs:
+  pictures:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm install --prefix "$env:RUNNER_TEMP\tools" --no-audit --no-fund playwright-core@1.57.0
+          node windows/checks/screenshots.mjs "$env:RUNNER_TEMP\tools" windows/images
+          git add windows/images
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs(windows): pictures of the app'
+          git push origin "HEAD:$env:GITHUB_REF_NAME"
