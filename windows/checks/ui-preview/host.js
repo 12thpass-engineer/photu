@@ -192,3 +192,24 @@ window.previewHost = {
 window.emitFromHost = emit;
 setTimeout(() => emit('assessed', assessment), 900);
 setInterval(() => emit('usage', { progress: [{ name: 'thumbnails', total: 5000, completed: 1240, remaining: 3760 }, { name: 'videos', total: 312, completed: 40, remaining: 272 }], cpuPercent: 31, memoryPercent: 18.4, memoryBytes: 5.8 * GIB, graphicsPercent: 62, cpuLimitPercent: 50, memoryLimitPercent: 50, graphicsLimitPercent: 80 }), 1000);
+
+// ?step=2 to 5 goes that far through the setup by itself, for the pictures on the front page.
+const step = Number(query.get('step') ?? 1);
+window.addEventListener('load', async () => {
+  if (step < 2) {
+    return;
+  }
+  const press = (label) => [...document.querySelectorAll('button')].find((button) => button.textContent === label && !button.disabled)?.click();
+  await wait(2200);
+  press('Continue');
+  await wait(300);
+  press('Add a folder');
+  await wait(3000);
+  for (let current = 2; current < step; current++) {
+    press('Continue');
+    await wait(700);
+  }
+  if (step === 4) {
+    document.querySelector('main input[type=checkbox]').click();
+  }
+});

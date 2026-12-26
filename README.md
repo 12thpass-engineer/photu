@@ -6,6 +6,8 @@ This is the open-source photo server [Immich](https://github.com/immich-app/immi
 
 ### [Download for Windows](https://github.com/12thpassengineer/immich/releases/latest/download/Photo-Server-Setup.exe)
 
+**The download isn't up yet. It will be added here soon.**
+
 Free, and you don't need a GitHub account. [What's in this version](https://github.com/12thpassengineer/immich/releases/latest)
 
 > **This is a test version.** Try it with copies of your photos first, and always keep a backup on another drive.
