@@ -1,5 +1,6 @@
 name: Windows app pictures
 on:
+  workflow_dispatch:
   push:
     branches: [feature/windows-app]
     paths: ['windows/checks/screenshots.mjs']
