@@ -12,7 +12,7 @@ import { until } from './engine-client.mjs';
 const isSetupOnly = process.argv.at(-1) === '--setup-only';
 const [app, work, samples, tools] = process.argv.slice(2, 6).map((folder) => path.resolve(folder));
 const { chromium } = createRequire(path.join(tools, 'package.json'))('playwright-core');
-const program = path.join(app, 'Immich.exe');
+const program = path.join(app, 'Photu.exe');
 const photos = path.join(work, 'Family photos');
 const mediaLocation = path.join(work, 'Phone photos');
 const ok = (what) => console.log(`ok   ${what}`);
@@ -89,9 +89,9 @@ const ping = () =>
     () => false,
   );
 const startupEntry = () =>
-  powershell("(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -ErrorAction SilentlyContinue).Immich");
-const closeWindow = () => powershell("(Get-Process Immich).CloseMainWindow()");
-const hasWindow = () => powershell("@(Get-Process Immich | Where-Object MainWindowHandle -ne 0).Count") !== '0';
+  powershell("(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -ErrorAction SilentlyContinue).Photu");
+const closeWindow = () => powershell("(Get-Process Photu).CloseMainWindow()");
+const hasWindow = () => powershell("@(Get-Process Photu | Where-Object MainWindowHandle -ne 0).Count") !== '0';
 const everythingClosed = () =>
   until('everything to close', () => powershell(`@(Get-Process | Where-Object { $_.Path -like '${app}\\*' }).Count`) === '0', 60);
 
@@ -147,11 +147,11 @@ await checkLayout(page, 'Your photos');
 await page.getByRole('button', { name: 'Continue' }).click();
 
 // These follow the window: closing and opening it again makes a new page.
-const getLimit = () => page.getByRole('slider', { name: 'Limit for everything Immich stores' });
+const getLimit = () => page.getByRole('slider', { name: 'Limit for everything Photu stores' });
 await getLimit().waitFor();
 assert.match(await getLimit().getAttribute('aria-valuetext'), /, (79|80|81)% of the free space$/);
 await page.getByRole('button', { name: 'Change' }).click();
-await chooseFolder('Choose where Immich keeps everything', mediaLocation);
+await chooseFolder('Choose where Photu keeps everything', mediaLocation);
 await page.getByText(mediaLocation, { exact: true }).waitFor();
 await getLimit().fill('3');
 assert.match(await getLimit().getAttribute('aria-valuetext'), /^3 GB, /);
@@ -172,7 +172,7 @@ await checkLayout(page, 'Performance');
 await page.getByRole('button', { name: 'Continue' }).click();
 
 const getKeepRunning = () => page.getByRole('checkbox', { name: 'Keep running when I close the window' });
-const getStartWithWindows = () => page.getByRole('checkbox', { name: 'Start Immich when I sign in to Windows' });
+const getStartWithWindows = () => page.getByRole('checkbox', { name: 'Start Photu when I sign in to Windows' });
 assert.deepEqual([await getKeepRunning().isChecked(), await getStartWithWindows().isChecked()], [false, false], 'off unless chosen');
 await page.getByText('it can use the processor, memory and graphics card').waitFor();
 await getKeepRunning().check();
@@ -184,19 +184,19 @@ if (isSetupOnly) {
   ok('closing the window during setup closes everything');
   process.exit(0);
 }
-await page.getByRole('button', { name: 'Start Immich' }).click();
+await page.getByRole('button', { name: 'Start Photu' }).click();
 await heading(page, 'Create the admin account');
 await page.getByLabel('Name').fill('Admin');
 await page.getByLabel('Email').fill('admin@example.com');
 await page.getByLabel('Password, at least 8 characters').fill('admin-password');
 await page.getByLabel('Password again').fill('admin-password');
 await page.getByRole('button', { name: 'Create account' }).click();
-await heading(page, 'Immich is running', 600_000);
+await heading(page, 'Photu is running', 600_000);
 await page.getByRole('heading', { name: 'Connect a phone' }).waitFor();
 await page.getByRole('heading', { name: 'Resource usage' }).waitFor();
 assert.match(await page.locator('.usage').innerText(), /Processor\s+\d+%[\s\S]*Memory\s+\d+%, [\d.]+ (GB|MB)/);
 await checkLayout(page, 'Home');
-ok('setup finishes with Immich running');
+ok('setup finishes with Photu running');
 
 // limits
 const programs = getPrograms();
@@ -206,14 +206,14 @@ for (const { name, priority } of programs) {
   assert.equal(priority, 'BelowNormal', name);
 }
 assert.match(await getLimits(), /processor 40%, memory \d+ MB, graphics card 100%/);
-ok('Windows is given the chosen limits, and every part of Immich runs at a lower priority');
+ok('Windows is given the chosen limits, and every part of Photu runs at a lower priority');
 
 // the folder from setup
 await page.getByRole('button', { name: 'Photo folders' }).click();
 await page.getByText('1 photo, less than 1 MB').waitFor({ timeout: 90_000 });
-await page.getByRole('button', { name: 'Remove from Immich' }).waitFor();
+await page.getByRole('button', { name: 'Remove from Photu' }).waitFor();
 await checkLayout(page, 'Photo folders');
-ok('the folder from setup is in Immich');
+ok('the folder from setup is in Photu');
 
 // phones
 const callHost = (method, params = {}) =>
@@ -234,19 +234,19 @@ const callHost = (method, params = {}) =>
   );
 assert.equal((await callHost('allowPhones')).result, true);
 assert.equal((await callHost('getPhoneAccess')).result.isAllowed, true);
-assert.equal(powershell("(Get-NetFirewallRule -DisplayName Immich | Get-NetFirewallApplicationFilter).Program"), path.join(app, 'node', 'node.exe'));
-powershell('Remove-NetFirewallRule -DisplayName Immich');
+assert.equal(powershell("(Get-NetFirewallRule -DisplayName Photu | Get-NetFirewallApplicationFilter).Program"), path.join(app, 'node', 'node.exe'));
+powershell('Remove-NetFirewallRule -DisplayName Photu');
 ok('phones can be allowed through Windows Firewall');
 
 // tray and startup
 assert.equal(startupEntry(), `"${program}" --background`);
 closeWindow();
 await until('the window to close', () => !hasWindow());
-assert.ok(await ping(), 'Immich keeps running without its window');
+assert.ok(await ping(), 'Photu keeps running without its window');
 open();
 page = await connect();
-await heading(page, 'Immich is running');
-assert.equal(powershell('@(Get-Process Immich).Count'), '1', 'opening it twice shows the same one');
+await heading(page, 'Photu is running');
+assert.equal(powershell('@(Get-Process Photu).Count'), '1', 'opening it twice shows the same one');
 ok('it keeps running in the tray, and opening it again brings the window back');
 
 // locked after the window was closed
@@ -268,7 +268,7 @@ ok('settings are locked again once the window has been closed');
 // changing the limits later
 await page.getByRole('button', { name: 'Performance' }).click();
 await page.getByRole('slider', { name: 'Processor' }).fill('60');
-await page.getByRole('button', { name: 'Save and restart Immich' }).click();
+await page.getByRole('button', { name: 'Save and restart Photu' }).click();
 await until('the restart', async () => {
   return /processor 60%/.test(await getLimits()) && isComplete(getPrograms()) && (await ping());
 });
@@ -280,7 +280,7 @@ await getLimit().fill('4');
 await page.getByRole('button', { name: 'Save limit' }).click();
 await until('the new limit', async () => (await getLimit().getAttribute('aria-valuetext'))?.startsWith('4 GB') && (await page.getByRole('button', { name: 'Save limit' }).isDisabled()));
 await checkLayout(page, 'Storage');
-ok('the storage limit can be changed while Immich runs');
+ok('the storage limit can be changed while Photu runs');
 
 await page.getByRole('button', { name: 'Background' }).click();
 await getStartWithWindows().uncheck();
@@ -291,7 +291,7 @@ ok('starting with Windows can be turned off again');
 
 // closing
 closeWindow();
-await page.getByRole('dialog').getByRole('button', { name: 'Close Immich' }).click();
+await page.getByRole('dialog').getByRole('button', { name: 'Close Photu' }).click();
 await everythingClosed();
 assert.equal(await ping(), false);
 ok('closing the window stops everything');
@@ -299,16 +299,16 @@ ok('closing the window stops everything');
 // killed, as by Task Manager
 open();
 page = await connect();
-await heading(page, 'Immich is running', 180_000);
-powershell('Stop-Process -Name Immich -Force');
+await heading(page, 'Photu is running', 180_000);
+powershell('Stop-Process -Name Photu -Force');
 await everythingClosed();
 ok('killing it leaves nothing running');
 
 open();
 page = await connect();
-await heading(page, 'Immich is running', 180_000);
+await heading(page, 'Photu is running', 180_000);
 closeWindow();
-await page.getByRole('dialog').getByRole('button', { name: 'Close Immich' }).click();
+await page.getByRole('dialog').getByRole('button', { name: 'Close Photu' }).click();
 await everythingClosed();
 ok('it starts normally after being killed');
 assert.deepEqual((await readdir(path.join(work, 'Window data'))).toSorted(), ['location.json', 'window.json']);

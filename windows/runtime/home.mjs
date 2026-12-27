@@ -138,12 +138,12 @@ export class Home {
     await mkdir(folder, { recursive: true });
     const { bavail, bsize } = await statfs(folder);
     if (bavail * bsize < bytes + 1024 ** 3) {
-      throw new Error(`Immich now keeps everything in ${folder}, but that drive has too little free space for its database.`);
+      throw new Error(`Photu now keeps everything in ${folder}, but that drive has too little free space for its database.`);
     }
 
     if (existsSync(system)) {
       if ((await readId(folder)) !== undefined) {
-        throw new Error(`${system} already belongs to another Immich library.`);
+        throw new Error(`${system} already belongs to another Photu library.`);
       }
       await rename(system, `${system}.old-${Date.now()}`);
     }

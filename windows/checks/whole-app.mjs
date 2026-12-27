@@ -84,8 +84,8 @@ await assert.rejects(engine.call('checkFolder', { path: 'C:\\' }), /not the whol
 await assert.rejects(engine.call('checkFolder', { path: 'C:\\Windows\\Web' }), /belongs to Windows/);
 await assert.rejects(engine.call('checkFolder', { path: path.join(mapped, 'missing') }), /does not exist/);
 
-assert.equal((await engine.call('suggestLocation', { folders: [] })).path, 'D:\\Immich', 'the drive with the most space');
-assert.equal((await engine.call('suggestLocation', { folders: ['C:\\Users\\Someone\\Pictures'] })).path, 'C:\\Users\\Someone\\Immich');
+assert.equal((await engine.call('suggestLocation', { folders: [] })).path, 'D:\\Photu', 'the drive with the most space');
+assert.equal((await engine.call('suggestLocation', { folders: ['C:\\Users\\Someone\\Pictures'] })).path, 'C:\\Users\\Someone\\Photu');
 const location = await engine.call('describeLocation', { path: mediaLocation });
 assert.equal(location.suggestedBytes, Math.round(location.drive.freeBytes * 0.8), '80% of the free space');
 const setup = {
@@ -112,7 +112,7 @@ const getLibraryPhotos = async () => {
   const { assets } = await api.call('POST', '/search/metadata', { body: { size: 1000 } });
   return assets.items.filter(({ libraryId }) => libraryId);
 };
-const photos = await until('the folder to appear in Immich', async () => {
+const photos = await until('the folder to appear in Photu', async () => {
   const found = await getLibraryPhotos();
   return found.length === 2 && found.every(({ thumbhash }) => thumbhash) && found;
 });
@@ -123,19 +123,19 @@ const [mappedFolder] = await engine.call('getFolders');
 assert.deepEqual([mappedFolder.paths, mappedFolder.photos, mappedFolder.readOnly], [[mapped], 2, true]);
 const copies = await Promise.all(['upload', 'library', 'thumbs'].map((name) => readdir(path.join(mediaLocation, name), { recursive: true }).catch(() => [])));
 assert.ok(!copies.flat().some((name) => /plain|second/.test(name)), 'photos in the folder are not copied');
-ok('the photo folder appears in Immich without being copied');
+ok('the photo folder appears in Photu without being copied');
 
 // read-only
 const plain = photos.find(({ originalFileName }) => originalFileName === 'plain.jpg');
 const second = photos.find(({ originalFileName }) => originalFileName === 'second.jpg');
-await api.call('PUT', `/assets/${plain.id}`, { body: { description: 'Changed in Immich', rating: 5 } });
+await api.call('PUT', `/assets/${plain.id}`, { body: { description: 'Changed in Photu', rating: 5 } });
 await api.call('DELETE', '/assets', { body: { ids: [second.id], force: true } });
 await until('the delete to finish', async () => (await getLibraryPhotos()).length === 1);
 await sleep(5000);
 assert.deepEqual(await describeFolder(mapped), before, 'a read-only folder is never changed');
 const { exifInfo } = await api.call('GET', `/assets/${plain.id}`);
-assert.equal(exifInfo.description, 'Changed in Immich', 'the change is kept in Immich');
-ok('editing and deleting in Immich leaves a read-only folder untouched');
+assert.equal(exifInfo.description, 'Changed in Photu', 'the change is kept in Photu');
+ok('editing and deleting in Photu leaves a read-only folder untouched');
 
 // only the admin
 const { id: memberId } = await api.call('POST', '/admin/users', { body: { ...member, shouldChangePassword: false } });
@@ -172,7 +172,7 @@ await engine.call('stop');
 await assert.rejects(engine.call('signIn', { ...admin, password: 'wrong-password' }), /Incorrect/);
 await assert.rejects(engine.call('getStorage'), { code: 'SIGN_IN_REQUIRED' });
 await engine.call('signIn', admin);
-assert.equal((await engine.call('getStorage')).path, mediaLocation, 'the admin can open the settings while Immich is stopped');
+assert.equal((await engine.call('getStorage')).path, mediaLocation, 'the admin can open the settings while Photu is stopped');
 await assert.rejects(engine.call('getFolders'), { code: 'SIGN_IN_REQUIRED' });
 await engine.call('start');
 await engine.call('signIn', admin);
@@ -226,7 +226,7 @@ assert.deepEqual(await describeFolder(mapped), before, 'a read-only folder is ne
 await engine.call('setFolderAccess', { id: mappedFolder.id, readOnly: false });
 await api.call('PUT', `/assets/${plain.id}`, { body: { description: 'Written to the folder' } });
 await until('the description beside the photo', async () => (await readdir(mapped)).includes('plain.jpg.xmp'));
-ok('a folder Immich may change gets the changes');
+ok('a folder Photu may change gets the changes');
 
 // managing the real folders from the website
 await api.call('PUT', `/folders/${trip.id}`, { body: { name: 'Trip ünï 2025' } });
@@ -291,8 +291,8 @@ assert.ok(otherBytes >= (await countFiles('thumbs')) + (await countFiles(path.jo
 const policyFile = path.join(system, 'policy.json');
 const shown = await api.call('GET', '/server/storage');
 const { otherUsageInBytes } = JSON.parse(await readFile(policyFile, 'utf8'));
-assert.deepEqual([shown.diskSizeRaw, shown.diskUseRaw], [limitBytes, uploadedBytes + otherUsageInBytes], 'Immich shows the limit');
-ok(`storage: ${uploadedBytes} bytes uploaded, ${otherBytes} bytes of previews, database and cache, ${mappedBytes} bytes in the photo folder, limit shown in Immich`);
+assert.deepEqual([shown.diskSizeRaw, shown.diskUseRaw], [limitBytes, uploadedBytes + otherUsageInBytes], 'Photu shows the limit');
+ok(`storage: ${uploadedBytes} bytes uploaded, ${otherBytes} bytes of previews, database and cache, ${mappedBytes} bytes in the photo folder, limit shown in Photu`);
 
 const policy = JSON.parse(await readFile(policyFile, 'utf8'));
 await writeFile(policyFile, JSON.stringify({ ...policy, storageLimitInBytes: uploadedBytes + 100 }));
@@ -330,10 +330,10 @@ ok('every original is unchanged after reopening');
 await engine.call('signIn', admin);
 await engine.call('removeFolder', { id: mappedFolder.id });
 const remaining = (await describeFolder(mapped)).filter(({ name }) => !name.endsWith('.xmp'));
-assert.deepEqual(remaining, before, 'removing a folder from Immich keeps its files');
+assert.deepEqual(remaining, before, 'removing a folder from Photu keeps its files');
 assert.deepEqual(await engine.call('getFolders'), []);
 assert.deepEqual(JSON.parse(await readFile(policyFile, 'utf8')).writableFolders, []);
-ok('removing the folder from Immich keeps every file');
+ok('removing the folder from Photu keeps every file');
 assert.equal(await engine.quit(), 0);
 
 // the folder moves, disappears, and is found again
@@ -384,7 +384,7 @@ engine = startEngine(app, data);
 await engine.call('launch', { hardware });
 assert.equal((await engine.call('load')).setupComplete, false);
 assert.equal((await engine.call('describeLocation', { path: mediaLocation })).hasLibrary, true);
-await assert.rejects(engine.call('completeSetup', setup), /already has an Immich library/);
+await assert.rejects(engine.call('completeSetup', setup), /already has a Photu library/);
 await engine.call('openLibrary', { path: mediaLocation });
 await engine.call('start');
 assert.equal((await engine.call('load')).isLocked, true);

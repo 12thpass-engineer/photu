@@ -82,6 +82,7 @@ internal sealed class ImmichApp : ApplicationContext
         }
 
         _graphicsLimit = new GraphicsLimit(_job);
+        StartupEntry.Rename();
         _tray = CreateTrayIcon();
         ThreadPool.RegisterWaitForSingleObject(showRequest, (_, _) => _ui.Post(_ => ShowWindow(), null), null, -1, false);
         SystemEvents.SessionEnding += OnSessionEnding;
@@ -117,7 +118,7 @@ internal sealed class ImmichApp : ApplicationContext
         catch (Exception error)
         {
             Log.Write(error);
-            Notify("Immich could not start", error.Message);
+            Notify("Photu could not start", error.Message);
         }
     }
 
@@ -126,15 +127,15 @@ internal sealed class ImmichApp : ApplicationContext
     private NotifyIcon CreateTrayIcon()
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Open Immich", null, (_, _) => _ = OpenImmich());
+        menu.Items.Add("Open Photu", null, (_, _) => _ = OpenImmich());
         menu.Items.Add("Settings", null, (_, _) => ShowWindow());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Quit Immich", null, (_, _) => Quit());
+        menu.Items.Add("Quit Photu", null, (_, _) => Quit());
         menu.Items[0].Font = new Font(menu.Font, FontStyle.Bold);
         var tray = new NotifyIcon
         {
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
-            Text = "Immich",
+            Text = "Photu",
             ContextMenuStrip = menu,
             Visible = _preferences.KeepInTray,
         };
@@ -187,7 +188,7 @@ internal sealed class ImmichApp : ApplicationContext
     {
         if (error is WebView2RuntimeNotFoundException)
         {
-            var answer = MessageBox.Show(_window, "Immich needs Microsoft Edge WebView2 to show its window. Open the download page?", "Immich", MessageBoxButtons.YesNo);
+            var answer = MessageBox.Show(_window, "Photu needs Microsoft Edge WebView2 to show its window. Open the download page?", "Photu", MessageBoxButtons.YesNo);
             if (answer == DialogResult.Yes)
             {
                 Process.Start(new ProcessStartInfo("https://go.microsoft.com/fwlink/p/?LinkId=2124703") { UseShellExecute = true });
@@ -195,7 +196,7 @@ internal sealed class ImmichApp : ApplicationContext
         }
         else
         {
-            MessageBox.Show(_window, $"Immich could not show its window: {error.Message}", "Immich");
+            MessageBox.Show(_window, $"Photu could not show its window: {error.Message}", "Photu");
         }
         Quit();
     }
@@ -223,20 +224,20 @@ internal sealed class ImmichApp : ApplicationContext
             _phase = state.Text("phase");
             _tray.Text = _phase switch
             {
-                "ready" => "Immich is running",
-                "starting" => "Immich is starting",
-                "stopping" => "Immich is closing",
-                "failed" => "Immich has a problem",
-                "vaultLocked" => "Immich's vault is locked",
-                _ => "Immich",
+                "ready" => "Photu is running",
+                "starting" => "Photu is starting",
+                "stopping" => "Photu is closing",
+                "failed" => "Photu has a problem",
+                "vaultLocked" => "Photu's vault is locked",
+                _ => "Photu",
             };
             if (_phase == "vaultLocked")
             {
-                Notify("Immich's vault is locked", "Open Immich and enter the vault password to start it.");
+                Notify("Photu's vault is locked", "Open Photu and enter the vault password to start it.");
             }
             if (_phase == "failed")
             {
-                Notify("Immich has stopped", state.Text("detail"));
+                Notify("Photu has stopped", state.Text("detail"));
             }
         }
         _window?.Send(new { @event = name, data });
@@ -246,8 +247,8 @@ internal sealed class ImmichApp : ApplicationContext
     {
         if (!_isQuitting)
         {
-            _window?.Send(new { @event = "state", data = new { phase = "failed", detail = "Part of Immich has closed. Quit Immich and open it again." } });
-            Notify("Immich has stopped", "Quit Immich and open it again.");
+            _window?.Send(new { @event = "state", data = new { phase = "failed", detail = "Part of Photu has closed. Quit Photu and open it again." } });
+            Notify("Photu has stopped", "Quit Photu and open it again.");
         }
     }
 

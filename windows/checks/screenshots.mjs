@@ -11,7 +11,7 @@ const root = path.resolve(import.meta.dirname, '..', '..');
 const files = {
   '/': 'windows/checks/ui-preview/index.html',
   '/preview/host.js': 'windows/checks/ui-preview/host.js',
-  '/logo.svg': 'design/immich-logo.svg',
+  '/logo.svg': 'design/photu-logo.svg',
   '/GoogleSans.ttf': 'web/src/lib/assets/fonts/GoogleSans/GoogleSans.ttf',
 };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };

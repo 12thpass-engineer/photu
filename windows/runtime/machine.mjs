@@ -14,7 +14,7 @@ const checkWindows = ({ name, build, is64Bit, isArm }) => {
     return { value, need, status: 'bad', note: 'Update Windows, then check again.' };
   }
   if (isArm) {
-    return { value, need, status: 'warn', note: 'This PC has an ARM processor, so Immich will run slower.' };
+    return { value, need, status: 'warn', note: 'This PC has an ARM processor, so Photu will run slower.' };
   }
   return { value, need, status: 'good' };
 };
@@ -23,10 +23,10 @@ const checkProcessor = ({ name, cores, threads, hasSse42 }) => {
   const value = `${name}, ${cores} ${cores === 1 ? 'core' : 'cores'}`;
   const need = '2 cores, 4 recommended';
   if (!hasSse42) {
-    return { value, need, status: 'bad', note: 'This processor is too old. Immich needs one made after about 2012.' };
+    return { value, need, status: 'bad', note: 'This processor is too old. Photu needs one made after about 2012.' };
   }
   if (threads < 2) {
-    return { value, need, status: 'bad', note: 'Immich needs a processor with at least 2 cores.' };
+    return { value, need, status: 'bad', note: 'Photu needs a processor with at least 2 cores.' };
   }
   if (cores < 4) {
     return { value, need, status: 'warn', note: 'Importing many photos will take longer.' };
@@ -38,7 +38,7 @@ const checkMemory = ({ installedMb }) => {
   const value = `${Math.round(installedMb / 1024)} GB`;
   const need = '6 GB, 8 GB recommended';
   if (installedMb < 5.5 * 1024) {
-    return { value, need, status: 'bad', note: 'Windows and Immich would run out of memory.' };
+    return { value, need, status: 'bad', note: 'Windows and Photu would run out of memory.' };
   }
   if (installedMb < 7.5 * 1024) {
     return { value, need, status: 'warn', note: 'Close other large programs while importing many photos.' };
@@ -48,7 +48,7 @@ const checkMemory = ({ installedMb }) => {
 
 const checkDrive = (drive) => {
   if (!drive) {
-    return { value: 'None found', need: '10 GB free, SSD recommended', status: 'bad', note: 'Immich needs a drive that stays connected.' };
+    return { value: 'None found', need: '10 GB free, SSD recommended', status: 'bad', note: 'Photu needs a drive that stays connected.' };
   }
   const { root, freeBytes, isSolidState } = drive;
   const kind = isSolidState === false ? 'hard disk' : isSolidState ? 'SSD' : 'drive';
@@ -126,7 +126,7 @@ export const suggestLocation = ({ drives, userFolder }, folders) => {
   const roots = folders.map((folder) => path.parse(folder).root.toLowerCase());
   const usable = drives.filter(({ isRemovable }) => !isRemovable).toSorted((a, b) => b.freeBytes - a.freeBytes);
   const drive = usable.find(({ root }) => roots.includes(root.toLowerCase())) ?? usable[0];
-  return drive.isSystem ? path.join(userFolder, 'Immich') : path.join(drive.root, 'Immich');
+  return drive.isSystem ? path.join(userFolder, 'Photu') : path.join(drive.root, 'Photu');
 };
 
 /** Shares the memory and processor threads the user allows between the programs Immich is made of. */

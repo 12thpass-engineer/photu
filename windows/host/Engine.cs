@@ -108,7 +108,7 @@ internal sealed class Engine
         }
         foreach (var reply in _waiting.Values)
         {
-            reply.TrySetException(new RequestFailed("Immich has closed.", null));
+            reply.TrySetException(new RequestFailed("Photu has closed.", null));
         }
     }
 

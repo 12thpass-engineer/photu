@@ -16,12 +16,12 @@ const describeFolder = ({ photos, videos, bytes, refreshedAt }) => {
 };
 
 const PHASES = {
-  ready: { title: 'Immich is running', text: 'Open it in your browser, or connect a phone.' },
-  starting: { title: 'Immich is starting' },
-  stopping: { title: 'Immich is stopping' },
-  stopped: { title: 'Immich is stopped', text: "Phones and browsers can't connect until you start it." },
-  failed: { title: 'Immich has a problem' },
-  vaultLocked: { title: 'The vault is locked', text: 'Open it to start Immich. Phones and browsers can connect after that.' },
+  ready: { title: 'Photu is running', text: 'Open it in your browser, or connect a phone.' },
+  starting: { title: 'Photu is starting' },
+  stopping: { title: 'Photu is stopping' },
+  stopped: { title: 'Photu is stopped', text: "Phones and browsers can't connect until you start it." },
+  failed: { title: 'Photu has a problem' },
+  vaultLocked: { title: 'The vault is locked', text: 'Open it to start Photu. Phones and browsers can connect after that.' },
 };
 
 const createPhoneHelp = async (report) => {
@@ -124,7 +124,7 @@ const createUsage = (signal) => {
     { class: 'usage', 'aria-label': 'Resource usage' },
     h('h2', {}, 'Resource usage'),
     h('ul', {}, cpu.element, memory.element, graphics.element),
-    h('p', { class: 'note' }, 'What Immich uses of this PC. The line marks your limit.'),
+    h('p', { class: 'note' }, 'What Photu uses of this PC. The line marks your limit.'),
   );
   element.hidden = true;
   const work = h('div', { class: 'usage-work' });
@@ -160,22 +160,22 @@ const homePage = ({ store, signal }) => {
     }
   };
   const findFolder = () =>
-    actionButton({ label: "Choose Immich's folder", report }, async () => {
-      const path = await call('pickFolder', { title: "Choose Immich's folder", start: '' });
+    actionButton({ label: "Choose Photu's folder", report }, async () => {
+      const path = await call('pickFolder', { title: "Choose Photu's folder", start: '' });
       if (path) {
         await call('openLibrary', { path });
         store.status = await call('load');
         await call('start');
       }
     });
-  const start = () => actionButton({ label: shown === 'failed' ? 'Try again' : 'Start Immich', busy: 'Starting', kind: 'primary', report }, () => call('start'));
+  const start = () => actionButton({ label: shown === 'failed' ? 'Try again' : 'Start Photu', busy: 'Starting', kind: 'primary', report }, () => call('start'));
   const show = ({ phase, detail }) => {
     shown = phase;
     title.textContent = PHASES[phase].title;
     text.textContent = detail || PHASES[phase].text || '';
     const buttons = {
       ready: () => [
-        actionButton({ label: 'Open Immich', kind: 'primary', report }, () => call('openImmich')),
+        actionButton({ label: 'Open Photu', kind: 'primary', report }, () => call('openImmich')),
         actionButton({ label: 'Stop', busy: 'Stopping', report }, () => call('stop')),
       ],
       stopped: () => [start()],
@@ -265,7 +265,7 @@ const securityPage = ({ store }) => {
 };
 
 const foldersPage = ({ signal }) => {
-  const intro = h('p', { class: 'intro' }, 'Immich shows these photos from where they are, without copying them.');
+  const intro = h('p', { class: 'intro' }, 'Photu shows these photos from where they are, without copying them.');
   const content = h('div', { class: 'stack' });
   const { element, report } = createReport();
   const summaries = new Map();
@@ -319,12 +319,12 @@ const foldersPage = ({ signal }) => {
       { class: 'folder' },
       h('div', { class: 'folder-head' }, h('strong', { class: 'path' }, path), h('button', { class: 'button quiet', type: 'button', onclick: () => call('openFolder', { path }) }, 'Show')),
       summary,
-      checkbox({ label: 'Read-only', note: "Immich can show these photos but can't change or delete them.", checked: readOnly }, async (value, input) => {
+      checkbox({ label: 'Read-only', note: "Photu can show these photos but can't change or delete them.", checked: readOnly }, async (value, input) => {
         report('');
         if (!value) {
           const isSure = await askFirst({
-            title: 'Let Immich change these files?',
-            text: `Deleting a photo in Immich will then also delete it from ${path}.`,
+            title: 'Let Photu change these files?',
+            text: `Deleting a photo in Photu will then also delete it from ${path}.`,
             confirm: 'Allow changes',
           });
           if (!isSure) {
@@ -341,10 +341,10 @@ const foldersPage = ({ signal }) => {
         'div',
         { class: 'actions' },
         actionButton({ label: 'Look for new photos', busy: 'Starting', report }, act(() => call('scanFolder', { id }))),
-        actionButton({ label: 'Remove from Immich', report }, async () => {
+        actionButton({ label: 'Remove from Photu', report }, async () => {
           const isSure = await askFirst({
-            title: 'Remove this folder from Immich?',
-            text: `The files stay in ${path}. Immich forgets their albums, faces and descriptions.`,
+            title: 'Remove this folder from Photu?',
+            text: `The files stay in ${path}. Photu forgets their albums, faces and descriptions.`,
             confirm: 'Remove',
           });
           if (isSure) {
@@ -362,7 +362,7 @@ const foldersPage = ({ signal }) => {
     if (signal.aborted) {
       return;
     }
-    intro.textContent = 'Immich shows these photos from where they are, without copying them.';
+    intro.textContent = 'Photu shows these photos from where they are, without copying them.';
     const add = actionButton({ label: 'Add a folder', busy: 'Adding', kind: folders.length > 0 ? 'plain' : 'primary', report }, async () => {
       const chosen = await call('pickFolder', { title: 'Choose a folder with photos', start: '' });
       if (chosen) {
@@ -408,7 +408,7 @@ const storagePage = ({ signal }) => {
   load().catch((error) => report(error.message));
   return [
     h('h1', {}, 'Storage'),
-    h('p', { class: 'intro' }, 'Everything Immich stores is in this folder: new photos, previews, the database and cache. All of it counts. At the limit, backups and new previews stop, and nothing is deleted.'),
+    h('p', { class: 'intro' }, 'Everything Photu stores is in this folder: new photos, previews, the database and cache. All of it counts. At the limit, backups and new previews stop, and nothing is deleted.'),
     content,
     element,
   ];
@@ -417,10 +417,10 @@ const storagePage = ({ signal }) => {
 const performancePage = ({ store }) => {
   const { element, report } = createReport();
   if (!store.assessment) {
-    return [h('h1', {}, 'Performance'), h('p', { class: 'intro' }, 'Immich is still checking this PC. Come back in a moment.')];
+    return [h('h1', {}, 'Performance'), h('p', { class: 'intro' }, 'Photu is still checking this PC. Come back in a moment.')];
   }
   const resources = { ...store.status.resources };
-  const save = actionButton({ label: 'Save and restart Immich', busy: 'Restarting', kind: 'primary', disabled: true, report }, async () => {
+  const save = actionButton({ label: 'Save and restart Photu', busy: 'Restarting', kind: 'primary', disabled: true, report }, async () => {
     await call('setResources', resources);
     store.status.resources = { ...resources };
     await call('restart');
@@ -451,7 +451,7 @@ const backgroundPage = () => {
   );
   return [
     h('h1', {}, 'Background'),
-    h('p', { class: 'intro' }, 'Phones can only connect while Immich is running. Without the first option, closing the window stops it.'),
+    h('p', { class: 'intro' }, 'Phones can only connect while Photu is running. Without the first option, closing the window stops it.'),
     content,
     element,
   ];

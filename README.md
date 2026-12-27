@@ -1,10 +1,10 @@
-# Your own photo server on Windows
+# Photu: your own photo server on Windows
 
 **Next, next, next, and your PC is a private photo server.** No Docker, no separate server, no monthly fee.
 
-This is the open-source photo server [Immich](https://github.com/immich-app/immich), packed as a normal Windows app, with extra features for people who already have folders full of photos.
+Photu is built on the open-source photo server [Immich](https://github.com/immich-app/immich). It is packed as a normal Windows app, with extra features for people who already have folders full of photos.
 
-### [Download for Windows](https://github.com/12thpassengineer/immich/releases/latest/download/Photo-Server-Setup.exe)
+### [Download for Windows](https://github.com/12thpassengineer/immich/releases/latest/download/Photu-Setup.exe)
 
 Free, and you don't need a GitHub account. [What's in this version](https://github.com/12thpassengineer/immich/releases/latest)
 
@@ -27,7 +27,7 @@ A graphics card is optional. It makes converting videos faster.
 
 ## Install it
 
-1. **[Download the installer](https://github.com/12thpassengineer/immich/releases/latest/download/Photo-Server-Setup.exe)** and open it.
+1. **[Download the installer](https://github.com/12thpassengineer/immich/releases/latest/download/Photu-Setup.exe)** and open it.
 2. Windows may say **"Windows protected your PC"**, because the installer isn't signed yet. Choose **More info**, then **Run anyway**. The release page has a checksum if you want to verify your download.
 3. Follow the installer. It doesn't need an administrator password.
 
@@ -92,6 +92,7 @@ Phone backup, timeline, map, albums, sharing links and much more come from Immic
 
 ## Good to know
 
+- **On your phone, use the Immich app.** Photu has no phone app of its own; the Immich app works with it.
 - **Your PC has to be on** for phones and browsers to connect.
 - **It works on your home network.** Reaching it from outside isn't included.
 - **It is not a backup by itself.** If that drive fails, the photos on it are gone.
@@ -102,9 +103,9 @@ Phone backup, timeline, map, albums, sharing links and much more come from Immic
 
 ## Where it comes from
 
-Almost everything here is the work of the [Immich](https://github.com/immich-app/immich) team and its contributors. This project packs Immich 4.0.1 for Windows, and has changed and added to it since December 2026. Most of those changes were written with the help of AI.
+Almost everything here is the work of the [Immich](https://github.com/immich-app/immich) team and its contributors. Photu packs Immich 4.0.1 for Windows, and has changed and added to it since December 2026. Most of those changes were written with the help of AI.
 
-**This is an unofficial version. It is not made, checked or supported by the Immich team**, so please don't ask them for help with it. Immich and its logo belong to their owners. If you like Immich, [support its makers](https://buy.immich.app).
+**Photu is not Immich. It is not made, checked or supported by the Immich team**, so please don't ask them for help with it. The Immich name and logo belong to their owners, and Photu uses its own. If you like Immich, [support its makers](https://buy.immich.app).
 
 - **Licence:** [GNU AGPL v3](LICENSE), the same as Immich. You may use, study, share and change it, under that licence.
 - **Source code:** all of it is here. The Windows part is in the [`windows`](windows) folder.

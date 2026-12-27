@@ -14,16 +14,16 @@ import {
 import { getEncryption, prepareVault, showRecoveryKey, vaultStep } from './vault.js';
 
 const VERDICTS = {
-  ready: { title: 'This PC is ready for Immich', intro: 'It has everything Immich needs.' },
-  limited: { title: 'This PC can run Immich', intro: 'It meets the minimum, so some things will be slower. The notes say which.' },
-  blocked: { title: "This PC can't run Immich yet", intro: 'Fix the marked items, then check again.' },
+  ready: { title: 'This PC is ready for Photu', intro: 'It has everything Photu needs.' },
+  limited: { title: 'This PC can run Photu', intro: 'It meets the minimum, so some things will be slower. The notes say which.' },
+  blocked: { title: "This PC can't run Photu yet", intro: 'Fix the marked items, then check again.' },
 };
 
 const createRequirements = (rows) =>
   h(
     'table',
     { class: 'requirements' },
-    h('thead', {}, h('tr', {}, h('td', {}), h('th', { scope: 'col' }, 'This PC'), h('th', { scope: 'col' }, 'Immich needs'))),
+    h('thead', {}, h('tr', {}, h('td', {}), h('th', { scope: 'col' }, 'This PC'), h('th', { scope: 'col' }, 'Photu needs'))),
     h(
       'tbody',
       {},
@@ -58,7 +58,7 @@ const computerStep = ({ store, choices, setNext, signal }) => {
     setNext({ disabled: assessment.verdict === 'blocked' });
   };
   const showFailure = () => {
-    title.textContent = "Immich couldn't check this PC";
+    title.textContent = "Photu couldn't check this PC";
     intro.textContent = 'Windows did not answer. Try again, or restart this PC first.';
     result.replaceChildren(h('div', { class: 'actions' }, again));
   };
@@ -93,7 +93,7 @@ const createFolderChoice = (folder, { signal, onRemove }) => {
     checkbox(
       {
         label: 'Read-only',
-        note: "Immich can show these photos but can't change or delete them.",
+        note: "Photu can show these photos but can't change or delete them.",
         checked: folder.readOnly,
       },
       (readOnly) => Object.assign(folder, { readOnly }),
@@ -112,7 +112,7 @@ const photosStep = ({ choices, signal }) => {
       choices.folders.length === 0
         ? 'If you have none, continue. You can add folders later.'
         : bytes > 0
-          ? `Immich also makes small previews. They need about ${size(bytes)} in Immich's folder.`
+          ? `Photu also makes small previews. They need about ${size(bytes)} in Photu's folder.`
           : '';
   };
   const show = () => {
@@ -151,7 +151,7 @@ const photosStep = ({ choices, signal }) => {
   show();
   return [
     h('h1', {}, 'Do you already have photos on this PC?'),
-    h('p', { class: 'intro' }, "Immich can show them from the folder they are in. It doesn't copy or move them, so they take no extra space."),
+    h('p', { class: 'intro' }, "Photu can show them from the folder they are in. It doesn't copy or move them, so they take no extra space."),
     list,
     h('div', { class: 'actions' }, add),
     note,
@@ -176,7 +176,7 @@ const storageStep = ({ choices, setNext, onOpen }) => {
         await onOpen();
       });
       limit.replaceChildren(
-        h('div', { class: 'notice' }, h('p', {}, 'This folder already has an Immich library with its photos, albums and people.'), h('div', { class: 'actions' }, open)),
+        h('div', { class: 'notice' }, h('p', {}, 'This folder already has a Photu library with its photos, albums and people.'), h('div', { class: 'actions' }, open)),
       );
       setNext({ disabled: true });
       return;
@@ -189,7 +189,7 @@ const storageStep = ({ choices, setNext, onOpen }) => {
       createLimitControl({ ...location, mappedBytes }, choices.limitBytes, (bytes) => {
         choices.limitBytes = bytes;
       }),
-      location.isHardDisk ? h('p', { class: 'note' }, 'This is a hard disk. Immich works on it, but searching and scrolling are faster on an SSD.') : '',
+      location.isHardDisk ? h('p', { class: 'note' }, 'This is a hard disk. Photu works on it, but searching and scrolling are faster on an SSD.') : '',
     );
     setNext({ disabled: false });
   };
@@ -202,7 +202,7 @@ const storageStep = ({ choices, setNext, onOpen }) => {
     show();
   };
   const change = actionButton({ label: 'Change', report }, async () => {
-    const chosen = await call('pickFolder', { title: 'Choose where Immich keeps everything', start: choices.location?.path ?? '' });
+    const chosen = await call('pickFolder', { title: 'Choose where Photu keeps everything', start: choices.location?.path ?? '' });
     if (chosen) {
       await choose(chosen);
     }
@@ -216,7 +216,7 @@ const storageStep = ({ choices, setNext, onOpen }) => {
       .catch((error) => report(error.message));
   }
   return [
-    h('h1', {}, 'Where should Immich keep everything?'),
+    h('h1', {}, 'Where should Photu keep everything?'),
     h('p', { class: 'intro' }, 'New photos, previews, the database and cache all go in this folder. All of it counts toward the limit. At the limit, backups and new previews stop, and nothing is deleted.'),
     h('div', { class: 'location' }, where, change),
     limit,
@@ -225,14 +225,14 @@ const storageStep = ({ choices, setNext, onOpen }) => {
 };
 
 const performanceStep = ({ store, choices }) => [
-  h('h1', {}, 'How much of this PC can Immich use?'),
+  h('h1', {}, 'How much of this PC can Photu use?'),
   h('p', { class: 'intro' }, 'More makes importing faster. Less leaves more for your other programs.'),
   performanceChoices(store.assessment, choices.resources),
 ];
 
 const backgroundStep = ({ choices }) => [
-  h('h1', {}, 'Keep Immich running in the background?'),
-  h('p', { class: 'intro' }, 'Phones can only connect while Immich is running. Without the first option, closing the window stops it.'),
+  h('h1', {}, 'Keep Photu running in the background?'),
+  h('p', { class: 'intro' }, 'Phones can only connect while Photu is running. Without the first option, closing the window stops it.'),
   backgroundChoices(choices.background),
 ];
 
@@ -262,7 +262,7 @@ const accountStep = ({ store, onDone, signal }) => {
   let isLocked = true;
 
   const showState = ({ phase, detail }) => {
-    progress.textContent = phase === 'ready' ? 'Immich is running.' : phase === 'failed' ? '' : `Immich is starting. ${detail}`;
+    progress.textContent = phase === 'ready' ? 'Photu is running.' : phase === 'failed' ? '' : `Photu is starting. ${detail}`;
     retry.hidden = phase !== 'failed';
     if (phase === 'ready') {
       whenReady.resolve();
@@ -289,7 +289,7 @@ const accountStep = ({ store, onDone, signal }) => {
     element,
     h('div', { class: 'actions' }, submit, retry),
     progress,
-    h('p', { class: 'note' }, 'If Windows asks whether Node.js may use your network, choose Allow, so phones can connect. Node.js is the program that runs Immich.'),
+    h('p', { class: 'note' }, 'If Windows asks whether Node.js may use your network, choose Allow, so phones can connect. Node.js is the program that runs Photu.'),
   );
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -324,7 +324,7 @@ const STEPS = [
   { name: 'Storage', render: storageStep },
   { name: 'Encryption', render: vaultStep, next: 'Continue', onNext: prepareVault, busy: 'Checking' },
   { name: 'Performance', render: performanceStep },
-  { name: 'Background', render: backgroundStep, next: 'Start Immich', onNext: saveSetup },
+  { name: 'Background', render: backgroundStep, next: 'Start Photu', onNext: saveSetup },
   { name: 'Your account', render: accountStep, isLast: true },
 ];
 
@@ -356,7 +356,7 @@ export const showSetup = async ({ store, onDone, onOpen }) => {
         h(
           'nav',
           { class: 'rail', 'aria-label': 'Setup' },
-          h('div', { class: 'brand' }, h('img', { src: 'logo.svg', alt: '' }), 'Immich'),
+          h('div', { class: 'brand' }, h('img', { src: 'logo.svg', alt: '' }), 'Photu'),
           h(
             'ol',
             { class: 'steps' },

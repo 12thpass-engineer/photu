@@ -134,7 +134,7 @@ export const createDriveMap = ({ drive, uploadedBytes, otherBytes, usedBytes, ma
     folders: { label: 'Your photo folders' },
     uploaded: { label: 'New photos' },
     previews: { label: 'Previews, database and cache' },
-    room: { label: 'Room left for Immich' },
+    room: { label: 'Room left for Photu' },
     free: { label: 'Stays free' },
   };
   for (const [name, part] of Object.entries(parts)) {
@@ -182,7 +182,7 @@ export const createLimitControl = (location, limitBytes, onInput) => {
     return `${size(gigabytes * GIB)}, ${Math.max(0, share)}% of the free space`;
   };
   const control = slider(
-    { label: 'Limit for everything Immich stores', least, most, value: Math.round(limitBytes / GIB), describe },
+    { label: 'Limit for everything Photu stores', least, most, value: Math.round(limitBytes / GIB), describe },
     (gigabytes) => {
       map.update(gigabytes * GIB);
       onInput(gigabytes * GIB);

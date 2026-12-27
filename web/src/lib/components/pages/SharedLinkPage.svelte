@@ -10,7 +10,8 @@
   import { setSharedLink } from '#lib/utils.ts';
   import { navigate } from '#lib/utils/navigation.ts';
   import { SharedLinkType, type AssetResponseDto, type SharedLinkResponseDto } from '@immich/sdk';
-  import { Button, Logo, PasswordInput } from '@immich/ui';
+  import Logo from '#lib/components/Logo.svelte';
+  import { Button, PasswordInput } from '@immich/ui';
   import { onDestroy, tick } from 'svelte';
   import { t } from 'svelte-i18n';
 
@@ -45,7 +46,7 @@
     sharedLink = link;
     setSharedLink(link);
     passwordRequired = false;
-    title = (link.album ? link.album.albumName : $t('public_share')) + ' - Immich';
+    title = (link.album ? link.album.albumName : $t('public_share')) + ' - Photu';
     await tick();
     await navigate(
       { targetRoute: 'current', assetId: null, assetGridRouteSearchParams: assetViewerManager.gridScrollTarget },

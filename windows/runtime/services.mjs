@@ -9,6 +9,9 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { toForwardSlashes } from './settings.mjs';
 
+// The website shows these, so everyone who uses the server can get its source code, as the licence asks.
+const REPOSITORY = 'https://github.com/12thpassengineer/immich';
+
 const execute = promisify(execFile);
 const run = (file, args, options) => execute(file, args, { windowsHide: true, ...options });
 
@@ -173,7 +176,7 @@ export class Services {
     this.#setState('starting', 'Starting the job queue');
     this.#queue = await this.#startQueue(secrets.queuePassword, signal);
 
-    this.#setState('starting', 'Starting Immich');
+    this.#setState('starting', 'Starting Photu');
     this.#server = await this.#startServer({ port, mediaLocation, policyFile, env: { ...plan.server, ...env } });
     await this.#waitForServer(port, signal);
     this.#watchForCrash(this.#server);
@@ -215,10 +218,10 @@ export class Services {
       }
       const now = Date.now();
       this.#crashes = [...this.#crashes.filter((at) => now - at < RESTART_WINDOW_MS), now];
-      this.#setState('starting', 'Immich stopped unexpectedly. Starting it again');
+      this.#setState('starting', 'Photu stopped unexpectedly. Starting it again');
       await this.#inTurn(() => this.#stopAll());
       if (this.#crashes.length > MAX_RESTARTS) {
-        this.#setState('failed', `Immich keeps stopping. The reason is in ${path.join(this.#folders.logs, 'server.log')}`);
+        this.#setState('failed', `Photu keeps stopping. The reason is in ${path.join(this.#folders.logs, 'server.log')}`);
         return;
       }
       await this.#launch(this.#config).catch(() => {});
@@ -232,7 +235,7 @@ export class Services {
       await rename(file, `${file}.old`);
     }
     const log = createWriteStream(file, { flags: 'a' });
-    log.on('error', () => {}); // a log that can't be written must never be the reason Immich stops
+    log.on('error', () => {}); // a log that can't be written must never be the reason Photu stops
     return log;
   }
 
@@ -357,6 +360,9 @@ export class Services {
         NODE_ENV: 'production',
         NO_COLOR: 'true',
         IMMICH_PORT: String(port),
+        IMMICH_THIRD_PARTY_SOURCE_URL: REPOSITORY,
+        IMMICH_THIRD_PARTY_DOCUMENTATION_URL: `${REPOSITORY}#readme`,
+        IMMICH_THIRD_PARTY_SUPPORT_URL: REPOSITORY,
         IMMICH_BUILD_DATA: toForwardSlashes(path.join(this.#app, 'build')),
         IMMICH_MEDIA_LOCATION: toForwardSlashes(mediaLocation),
         IMMICH_HOST_POLICY_FILE: toForwardSlashes(policyFile),
@@ -392,6 +398,6 @@ export class Services {
       }
       await sleep(300);
     }
-    throw new Error(`Immich did not start. The reason is in ${path.join(this.#folders.logs, 'server.log')}`);
+    throw new Error(`Photu did not start. The reason is in ${path.join(this.#folders.logs, 'server.log')}`);
   }
 }

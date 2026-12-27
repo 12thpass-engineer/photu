@@ -45,7 +45,7 @@ foreach ($url in $vaultFiles.Keys) {
 # window and engine
 Copy-Item "$repository\windows\ui" "$App\ui" -Recurse
 Copy-Item "$repository\web\src\lib\assets\fonts\GoogleSans\GoogleSans.ttf" "$App\ui"
-Copy-Item "$repository\design\immich-logo.svg" "$App\ui\logo.svg"
+Copy-Item "$repository\design\photu-logo.svg" "$App\ui\logo.svg"
 Copy-Item "$repository\windows\runtime" "$App\runtime" -Recurse
 
 # the file types Immich's own server accepts, so counting a folder gives the number Immich will show

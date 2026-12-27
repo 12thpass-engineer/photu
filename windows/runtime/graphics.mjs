@@ -71,7 +71,7 @@ export const testGraphics = async (app, adapters, runCommand = run) => {
     adapters.map(async (adapter) => {
       const method = getMethod(adapter, adapters);
       if (!method) {
-        return { ...adapter, works: false, reason: 'Immich cannot use this kind.' };
+        return { ...adapter, works: false, reason: 'Photu cannot use this kind.' };
       }
       try {
         await convert(method, 'h264');

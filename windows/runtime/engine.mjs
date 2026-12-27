@@ -63,7 +63,7 @@ const vault = new Vault({
   protect: (text) => channel.ask('protect', { text }),
   unprotect: (text) => channel.ask('unprotect', { text }),
   onLost: () =>
-    void services.stop().finally(() => services.fail('The vault closed unexpectedly. Start Immich again to open it.')),
+    void services.stop().finally(() => services.fail('The vault closed unexpectedly. Start Photu again to open it.')),
 });
 
 /** Where Immich's own files are: in the folder the user chose, or in the vault inside it. */
@@ -234,7 +234,7 @@ const requireRoom = ({ leastBytes, mostBytes, drive }, limitBytes) => {
     throw new Error(`Drive ${drive.root} has too little free space. Choose another drive.`);
   }
   if (!Number.isSafeInteger(limitBytes) || limitBytes < leastBytes || limitBytes > mostBytes) {
-    throw new Error('That limit is more than the drive has free, or less than Immich already uses.');
+    throw new Error('That limit is more than the drive has free, or less than Photu already uses.');
   }
 };
 
@@ -245,7 +245,7 @@ const requireWritableFolder = async (folder) => {
     await writeFile(probe, '');
     await rm(probe);
   } catch (error) {
-    throw new Error(`Windows would not let Immich save files in ${folder}. Choose another folder.`, { cause: error });
+    throw new Error(`Windows would not let Photu save files in ${folder}. Choose another folder.`, { cause: error });
   }
 };
 
@@ -260,7 +260,7 @@ const addFolder = async ({ path: folder, readOnly }) => {
   const absolute = path.resolve(folder);
   const added = (await client.getFolders()).flatMap(({ paths }) => paths);
   const { mediaLocation } = settings.values;
-  const problem = vault.isOpen && isInside(vault.root, absolute) ? 'That folder is in the vault, so its photos are already in Immich.' : await findPhotoFolderProblem(absolute, { mediaLocation, added });
+  const problem = vault.isOpen && isInside(vault.root, absolute) ? 'That folder is in the vault, so its photos are already in Photu.' : await findPhotoFolderProblem(absolute, { mediaLocation, added });
   if (problem) {
     throw new Error(problem);
   }
@@ -295,7 +295,7 @@ const start = async () => {
   }
   const { port, resources, lastNightlyAt } = settings.values;
   const mediaLocation = getContent();
-  await settings.update({}); // Immich needs the rules beside the settings before it starts
+  await settings.update({}); // Photu needs the rules beside the settings before it starts
   const chosen = graphics.find(({ id, works }) => works && id === resources.graphics);
   const { cpus, memoryMb } = resolveResources(resources);
   await channel.ask('applyLimits', { cpuPercent: resources.cpuPercent, memoryMb, graphicsPercent: chosen ? resources.graphicsPercent : 100 });
@@ -415,7 +415,7 @@ const methods = {
       throw new Error(problem);
     }
     if (await hasLibrary(location)) {
-      throw new Error('That folder already has an Immich library. Open it, or choose another folder.');
+      throw new Error('That folder already has a Photu library. Open it, or choose another folder.');
     }
     requireRoom(await describeLocation(location), storageLimitBytes);
     await requireWritableFolder(location);
@@ -456,10 +456,10 @@ const methods = {
   openLibrary: async ({ path: folder }) => {
     const location = path.resolve(folder);
     if (services.state.phase !== 'stopped' && services.state.phase !== 'failed') {
-      throw new Error('Stop Immich first.');
+      throw new Error('Stop Photu first.');
     }
     if (!(await hasLibrary(location))) {
-      throw new Error('That folder has no Immich library.');
+      throw new Error('That folder has no Photu library.');
     }
     await useFolder(location);
     await home.remember(location, settings.values.id);
@@ -560,11 +560,11 @@ const methods = {
       return user;
     }
     if (services.state.phase === 'starting' || services.state.phase === 'stopping') {
-      throw new Error('Immich is busy. Try again in a moment.');
+      throw new Error('Photu is busy. Try again in a moment.');
     }
     const { signInCheck } = settings.values;
     if (!signInCheck) {
-      throw new Error('Start Immich first, then sign in.');
+      throw new Error('Start Photu first, then sign in.');
     }
     if (!(await passesSignInCheck(signInCheck, account))) {
       throw new Error('Incorrect email or password');
@@ -634,7 +634,7 @@ const findFolder = async () => {
     if (missing) {
       isFolderMissing = true;
       settings.values.setupComplete = true;
-      findProblem = `Immich's folder ${missing} can't be found. Connect its drive, then try again.`;
+      findProblem = `Photu's folder ${missing} can't be found. Connect its drive, then try again.`;
       return;
     }
     if (folder) {

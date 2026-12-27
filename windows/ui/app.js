@@ -57,7 +57,7 @@ const showPages = () => {
       h(
         'nav',
         { class: 'rail', 'aria-label': 'Pages' },
-        h('div', { class: 'brand' }, h('img', { src: 'logo.svg', alt: '' }), 'Immich'),
+        h('div', { class: 'brand' }, h('img', { src: 'logo.svg', alt: '' }), 'Photu'),
         h('ul', { class: 'pages' }, buttons.map(({ button }) => h('li', {}, button))),
         h('div', { class: 'pages lock' }, lock),
       ),
@@ -71,7 +71,7 @@ const showPages = () => {
 const showQuitting = () => {
   isQuitting = true;
   document.body.replaceChildren(
-    h('main', { class: 'alone' }, h('h1', {}, 'Closing Immich'), h('p', { class: 'intro', role: 'status' }, 'Saving everything. This window closes by itself.')),
+    h('main', { class: 'alone' }, h('h1', {}, 'Closing Photu'), h('p', { class: 'intro', role: 'status' }, 'Saving everything. This window closes by itself.')),
   );
 };
 
@@ -86,10 +86,10 @@ on('closeAsked', async () => {
     return;
   }
   const choice = await ask({
-    title: 'Close Immich?',
+    title: 'Close Photu?',
     text: `Phones and browsers can't connect while it is closed.${store.status.isLocked ? '' : ' You can also keep it running in the background, next to the clock.'}`,
     buttons: [
-      { label: 'Close Immich', value: 'quit', kind: 'primary' },
+      { label: 'Close Photu', value: 'quit', kind: 'primary' },
       ...(store.status.isLocked ? [] : [{ label: 'Keep it running', value: 'background' }]),
       { label: 'Cancel' },
     ],
@@ -128,5 +128,5 @@ const start = async () => {
 };
 
 start().catch((error) => {
-  document.body.replaceChildren(h('main', { class: 'alone' }, h('h1', {}, 'Immich could not start'), h('p', { class: 'intro' }, error.message)));
+  document.body.replaceChildren(h('main', { class: 'alone' }, h('h1', {}, 'Photu could not start'), h('p', { class: 'intro' }, error.message)));
 });

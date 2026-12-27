@@ -54,7 +54,7 @@ export class ImmichClient {
         body: body && JSON.stringify(body),
       });
     } catch (error) {
-      throw new Error('Immich is not running. Start it and try again.', { cause: error });
+      throw new Error('Photu is not running. Start it and try again.', { cause: error });
     }
     const text = await response.text();
     if (response.ok) {
@@ -70,7 +70,7 @@ export class ImmichClient {
     } catch {
       // the reply was not JSON
     }
-    throw new Error(message || `Immich answered with error ${response.status}.`);
+    throw new Error(message || `Photu answered with error ${response.status}.`);
   }
 
   #callAsAdmin(...args) {

@@ -49,7 +49,7 @@ export const findPhotoFolderProblem = async (folder, { mediaLocation, added }) =
     return 'That folder does not exist.';
   }
   if (mediaLocation && isInside(mediaLocation, folder)) {
-    return 'Immich keeps its own files in that folder, so its photos are already in Immich.';
+    return 'Photu keeps its own files in that folder, so its photos are already in Photu.';
   }
   const existing = added.find((other) => isInside(other, folder) || isInside(folder, other));
   if (existing) {

@@ -20,7 +20,7 @@ export const showRecoveryKey = (recoveryKey) =>
       resolve();
     });
     const text = [
-      'Recovery key for the Immich vault',
+      'Recovery key for the Photu vault',
       '',
       recoveryKey,
       '',
@@ -33,11 +33,11 @@ export const showRecoveryKey = (recoveryKey) =>
       h('h2', { id: 'recovery-title' }, 'Save your recovery key'),
       h('p', {}, 'If you forget the password, only this key opens the vault. If you lose both, your photos are gone and nobody can bring them back.'),
       h('p', { class: 'recovery-key' }, recoveryKey),
-      h('p', { class: 'note' }, "Print it, or keep it on another device. Immich can't show it again."),
+      h('p', { class: 'note' }, "Print it, or keep it on another device. Photu can't show it again."),
       h(
         'div',
         { class: 'actions' },
-        actionButton({ label: 'Save as a file', report }, () => call('saveText', { name: 'Immich recovery key.txt', text })),
+        actionButton({ label: 'Save as a file', report }, () => call('saveText', { name: 'Photu recovery key.txt', text })),
         actionButton({ label: 'Copy', busy: 'Copied', report }, async () => {
           await navigator.clipboard.writeText(recoveryKey);
           await new Promise((done) => setTimeout(done, 1200));
@@ -85,11 +85,11 @@ const createVaultChoices = (choice) => {
     radios(
       {
         name: 'opens',
-        legend: 'When Immich starts',
+        legend: 'When Photu starts',
         value: choice.opensByItself,
         options: [
           { value: false, label: 'Ask for the vault password', note: "Safest. After a restart of this PC, phones can't connect until someone enters it." },
-          { value: true, label: 'Open by itself', note: 'Anyone who is signed in to your Windows account can then open Immich.' },
+          { value: true, label: 'Open by itself', note: 'Anyone who is signed in to your Windows account can then open Photu.' },
         ],
       },
       (opensByItself) => Object.assign(choice, { opensByItself }),
@@ -113,7 +113,7 @@ export const vaultStep = ({ choices }) => {
   const details = h('div', {}, createVaultChoices(choices.vault));
   details.hidden = !choices.vault.isWanted;
   return [
-    h('h1', {}, 'Encrypt what Immich stores?'),
+    h('h1', {}, 'Encrypt what Photu stores?'),
     h('p', { class: 'intro' }, 'This is optional. New photos, previews and the database then go in an encrypted vault. Folders you added yourself stay as they are.'),
     checkbox({ label: 'Encrypt with a vault', note: 'Windows asks for permission once, to install the driver it needs.', checked: choices.vault.isWanted }, (isWanted) => {
       choices.vault.isWanted = isWanted;
@@ -186,7 +186,7 @@ export const createVaultSettings = ({ store }) => {
       checkVaultChoice(choice);
       const isSure = await askFirst({
         title: 'Encrypt your library now?',
-        text: 'Immich stops while everything is copied into the vault and checked, which can take hours for a large library. The old copy is removed after that.',
+        text: 'Photu stops while everything is copied into the vault and checked, which can take hours for a large library. The old copy is removed after that.',
         confirm: 'Encrypt',
       });
       if (!isSure) {
@@ -246,7 +246,7 @@ export const createVaultSettings = ({ store }) => {
       );
     section.replaceChildren(
       h('h2', {}, 'Encryption'),
-      h('p', {}, `Your library is encrypted. ${opensByItself ? 'The vault opens by itself for your Windows account.' : 'Immich asks for the vault password every time it starts.'}`),
+      h('p', {}, `Your library is encrypted. ${opensByItself ? 'The vault opens by itself for your Windows account.' : 'Photu asks for the vault password every time it starts.'}`),
       element,
       h(
         'div',

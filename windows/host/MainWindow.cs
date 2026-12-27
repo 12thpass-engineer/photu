@@ -26,7 +26,7 @@ internal sealed class MainWindow : Form
         _uiFolder = uiFolder;
         _profileFolder = profileFolder;
 
-        Text = "Immich";
+        Text = "Photu";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;

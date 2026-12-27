@@ -89,14 +89,14 @@ export const backgroundChoices = (background, onChange = () => {}) =>
       checkbox(
         {
           label: 'Keep running when I close the window',
-          note: 'Immich stays in the system tray, next to the clock.',
+          note: 'Photu stays in the system tray, next to the clock.',
           checked: background.keepInTray,
         },
         (keepInTray) => onChange(Object.assign(background, { keepInTray })),
       ),
       checkbox(
         {
-          label: 'Start Immich when I sign in to Windows',
+          label: 'Start Photu when I sign in to Windows',
           note: 'You can also change this in Windows Settings, under Startup apps.',
           checked: background.startWithWindows,
         },
@@ -106,6 +106,6 @@ export const backgroundChoices = (background, onChange = () => {}) =>
     h(
       'p',
       { class: 'notice' },
-      'While Immich runs in the background it can use the processor, memory and graphics card, for example when a phone backs up. On a laptop that also uses the battery.',
+      'While Photu runs in the background it can use the processor, memory and graphics card, for example when a phone backs up. On a laptop that also uses the battery.',
     ),
   );

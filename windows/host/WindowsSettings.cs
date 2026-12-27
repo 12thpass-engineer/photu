@@ -35,9 +35,28 @@ internal sealed class Preferences
 /// <summary>The entry shown under "Startup apps" in Windows Settings and Task Manager.</summary>
 internal static class StartupEntry
 {
-    private const string Name = "Immich";
+    private const string Name = "Photu";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+
+    /// <summary>Keeps the startup entry of the version that was still called Immich.</summary>
+    public static void Rename()
+    {
+        const string earlier = "Immich";
+        using var run = Registry.CurrentUser.OpenSubKey(RunKey, true);
+        if (run?.GetValue(earlier) is null)
+        {
+            return;
+        }
+        run.SetValue(Name, $"\"{Application.ExecutablePath}\" --background");
+        run.DeleteValue(earlier, false);
+        using var approved = Registry.CurrentUser.OpenSubKey(ApprovedKey, true);
+        if (approved?.GetValue(earlier) is byte[] mark)
+        {
+            approved.SetValue(Name, mark, RegistryValueKind.Binary);
+            approved.DeleteValue(earlier, false);
+        }
+    }
 
     public static bool IsEnabled()
     {
@@ -68,7 +87,7 @@ internal static class StartupEntry
 /// <summary>Windows Firewall decides whether phones on the same network can reach Immich.</summary>
 internal static class PhoneAccess
 {
-    private const string RuleName = "Immich";
+    private const string RuleName = "Photu";
     private static readonly Guid NetworkListManager = new("DCB00C01-570F-4A9B-8D69-199FDBA5723B");
 
     /// <summary>Whether phones are allowed, and whether Windows treats this network as public, where they are not.</summary>

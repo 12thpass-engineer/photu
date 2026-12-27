@@ -55,7 +55,7 @@ await api.signIn(admin);
 ({ id: photoId } = await api.upload('Holiday photo.jpg', photo));
 await until('the preview', () => api.call('GET', `/assets/${photoId}/thumbnail`, { raw: true }));
 await checkPhoto();
-ok('Immich runs from a vault');
+ok('Photu runs from a vault');
 
 const checkEncrypted = async () => {
   assert.deepEqual((await readdir(home)).toSorted(), ['system', 'vault']);
@@ -89,7 +89,7 @@ await engine.call('unlockVault', { password });
 await checkPhoto();
 await engine.call('stop');
 await engine.call('start');
-assert.equal((await engine.call('load')).state.phase, 'vaultLocked', 'stopping Immich closes the vault');
+assert.equal((await engine.call('load')).state.phase, 'vaultLocked', 'stopping Photu closes the vault');
 ok('only the right password opens the vault, at every start');
 
 // a forgotten password
@@ -122,7 +122,7 @@ ok('it can open by itself, but only for the same Windows account');
 // the vault program ends while Immich runs
 assert.equal(await open(), 'ready');
 execFileSync('taskkill', ['/IM', 'cppcryptfs.exe', '/F']);
-await until('Immich to notice', async () => (await engine.call('load')).state.phase === 'failed');
+await until('Photu to notice', async () => (await engine.call('load')).state.phase === 'failed');
 await engine.call('start');
 await checkPhoto();
 ok('nothing is lost when the vault closes unexpectedly');
@@ -131,7 +131,7 @@ ok('nothing is lost when the vault closes unexpectedly');
 await engine.call('signIn', admin);
 await assert.rejects(engine.call('turnOffVault', { password: 'wrong password' }), { code: 'WRONG_KEY' });
 await engine.call('turnOffVault', { password });
-await until('Immich to start again', async () => (await engine.call('load')).state.phase === 'ready');
+await until('Photu to start again', async () => (await engine.call('load')).state.phase === 'ready');
 await checkPhoto();
 assert.ok(!existsSync(path.join(home, 'vault')) && existsSync(path.join(system, 'database')));
 ok('encryption can be turned off');

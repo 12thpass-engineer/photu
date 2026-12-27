@@ -1,4 +1,4 @@
-// Plays the part of Immich.exe with made-up answers, so the pages can be looked at in any browser.
+// Plays the part of Photu.exe with made-up answers, so the pages can be looked at in any browser.
 // Add ?at=home to skip setup, ?pc=limited or ?pc=blocked for other hardware checks.
 const GIB = 1024 ** 3;
 const query = new URLSearchParams(location.search);
@@ -31,7 +31,7 @@ const assessment = {
 
 const isSetUp = query.get('at') === 'home';
 const place = {
-  path: 'E:\\Immich',
+  path: 'E:\\Photu',
   drive: { root: 'E:\\', totalBytes: 931 * GIB, freeBytes: 706 * GIB },
   uploadedBytes: isSetUp ? 12.4 * GIB : 0,
   otherBytes: isSetUp ? 17.1 * GIB : 0,
@@ -64,7 +64,7 @@ const setState = (phase, detail = '') => {
   emit('state', state);
 };
 const start = async () => {
-  for (const detail of ['Creating the database', 'Starting the database', 'Starting the job queue', 'Starting Immich']) {
+  for (const detail of ['Creating the database', 'Starting the database', 'Starting the job queue', 'Starting Photu']) {
     setState('starting', detail);
     await wait(900);
   }

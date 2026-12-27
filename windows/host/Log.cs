@@ -8,7 +8,7 @@ internal static class Log
 {
     private static readonly object Writing = new();
     private static readonly bool IsTracing = Environment.GetEnvironmentVariable("IMMICH_TRACE") is not null;
-    private static string _file = Path.Combine(Path.GetTempPath(), "Immich.log");
+    private static string _file = Path.Combine(Path.GetTempPath(), "Photu.log");
 
     public static void Open(string dataFolder)
     {
