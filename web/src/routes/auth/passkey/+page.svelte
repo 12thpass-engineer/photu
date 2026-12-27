@@ -1,9 +1,9 @@
 <script lang="ts">
+  import Logo from '#lib/components/Logo.svelte';
   import AuthPageLayout from '#lib/components/layouts/AuthPageLayout.svelte';
   import { createAuthCodeMutation, logoutMutation } from '#lib/queries/auth.query.ts';
   import { MutationCancelledError, createMutation } from '#lib/queries/client.ts';
   import { isPasskeyCancelled, loginWithPasskeyMutation } from '#lib/queries/passkey.query.ts';
-  import Logo from '#lib/components/Logo.svelte';
   import { Button, Text } from '@immich/ui';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
