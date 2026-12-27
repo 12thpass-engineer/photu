@@ -9,7 +9,7 @@ $repository = Split-Path $PSScriptRoot
 
 New-Item -ItemType Directory $App, "$App\node", "$App\licenses" | Out-Null
 
-# server, website and Immich.exe
+# server, website and Photu.exe
 tar -xf "$Parts\part-server\server.tar" -C $App
 Copy-Item "$Parts\part-scanner\*" "$App\server\node_modules\@immich\walkrs\dist" -Force
 Copy-Item "$Parts\part-data\*" "$App\build" -Recurse

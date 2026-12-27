@@ -1,4 +1,4 @@
-; Makes Immich-Setup.exe. Usage: ISCC /DApp=<assembled app folder> /O<output folder> installer.iss
+; Makes Photu-Setup.exe. Usage: ISCC /DApp=<assembled app folder> /O<output folder> installer.iss
 ; It installs for the current user only, so it needs no administrator password.
 
 #ifndef App
@@ -11,14 +11,14 @@ AppName=Photu
 AppVersion=4.0.1
 AppVerName=Photu
 VersionInfoVersion=4.0.1.0
-AppPublisherURL=https://github.com/12thpassengineer/immich
+AppPublisherURL=https://github.com/12thpassengineer/photu
 DefaultDirName={autopf}\Photu
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.18362
-; the name Immich.exe holds while it runs
+; the name Photu.exe holds while it runs
 AppMutex=ImmichForWindows
 OutputBaseFilename=Photu-Setup
 SetupIconFile=..\web\static\favicon.ico

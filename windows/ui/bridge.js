@@ -1,4 +1,4 @@
-// Messages between this page and Immich.exe, which answers some itself and passes the rest to the engine.
+// Messages between this page and Photu.exe, which answers some itself and passes the rest to the engine.
 const host = window.chrome?.webview ?? window.previewHost;
 const waiting = new Map();
 const listeners = new Map();

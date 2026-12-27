@@ -1,4 +1,4 @@
-// The part of the app without a window. Immich.exe starts it and talks to it through its input and output.
+// The part of the app without a window. Photu.exe starts it and talks to it through its input and output.
 // Usage: node engine.mjs --data <folder for the database, settings and logs>
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -15,6 +15,7 @@ import { getGraphicsEnv, testGraphics } from './graphics.mjs';
 import { Home, allowUser, copyChecked, getSystemFolder, hasLibrary, measureFolder } from './home.mjs';
 import { ImmichClient, SignInRequired } from './immich.mjs';
 import { assess, pickGraphics, planResources, resolveResources, suggestLocation } from './machine.mjs';
+import { findEarlierLetter, follow, getLetter, moveFolders } from './moved-drive.mjs';
 import { planDailyWork } from './schedule.mjs';
 import { Services, isPortFree } from './services.mjs';
 import { RESERVED_BYTES, Settings } from './settings.mjs';
@@ -153,14 +154,48 @@ usageServer.listen(0, '127.0.0.1').unref();
 
 const readMediaTypes = async () => JSON.parse(await readFile(path.join(import.meta.dirname, 'media-types.json'), 'utf8'));
 
+const connectDatabase = async (config) => {
+  const { Client } = createRequire(path.join(app, 'server', 'package.json'))('pg');
+  const database = new Client(config);
+  await database.connect();
+  return database;
+};
+
+/** Photo folders on the library's own drive follow it to its new letter. Photu starts even if that fails. */
+const followDrive = async (config) => {
+  const { movedFrom: from, mediaLocation, writableFolders, pendingFolders } = settings.values;
+  if (!from) {
+    return;
+  }
+  const letters = { from, to: getLetter(mediaLocation) };
+  if (letters.to && letters.to !== from) {
+    try {
+      const database = await connectDatabase(config);
+      try {
+        await moveFolders(database, letters);
+      } finally {
+        await database.end();
+      }
+    } catch (error) {
+      console.error(error); // tried again at the next start
+      return;
+    }
+  }
+  await settings.update({
+    movedFrom: null,
+    ...(letters.to && {
+      writableFolders: writableFolders.map((folder) => follow(folder, letters)),
+      pendingFolders: pendingFolders.map((item) => ({ ...item, path: follow(item.path, letters) })),
+    }),
+  });
+};
+
 /** How much of a drive Immich's photos take, straight from its database so it needs no sign-in. */
 const getUsage = async (root) => {
   if (!services.isReady) {
     return { uploadedBytes: 0, mappedBytes: 0 };
   }
-  const { Client } = createRequire(path.join(app, 'server', 'package.json'))('pg');
-  const database = new Client(services.database);
-  await database.connect();
+  const database = await connectDatabase(services.database);
   try {
     const { rows } = await database.query(
       `SELECT (SELECT COALESCE(SUM("quotaUsageInBytes"), 0) FROM "user") AS uploaded,
@@ -202,7 +237,9 @@ const useFolder = async (folder) => {
   await settings.load();
   await vault.use(folder);
   if (settings.values.mediaLocation !== folder) {
-    await settings.update({ mediaLocation: folder }); // its drive has another letter now
+    // Its drive has another letter now. The first letter is kept until the photo folders have followed.
+    const movedFrom = settings.values.movedFrom ?? findEarlierLetter(settings.values.mediaLocation, folder) ?? null;
+    await settings.update({ mediaLocation: folder, movedFrom });
   }
 };
 
@@ -304,6 +341,7 @@ const start = async () => {
     port,
     mediaLocation,
     policyFile: settings.policyFile,
+    prepare: followDrive,
     secrets: await settings.loadSecrets(services.databaseFolder),
     plan: planResources({ cpus, memoryMb }),
     env: {
@@ -578,7 +616,7 @@ const methods = {
     channel.emit('usage', describeUsage());
   },
 
-  /** Asked by Immich.exe before it does something itself that the lock covers. */
+  /** Asked by Photu.exe before it does something itself that the lock covers. */
   requireAccess: () => {},
 
   setLock: async ({ isLocked: isWanted }) => {

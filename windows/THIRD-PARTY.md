@@ -1,7 +1,7 @@
 # Programs included with Immich for Windows
 
 Immich for Windows is Immich 4.0.1 with changes, and is licensed under the GNU Affero General Public License v3.
-Its source code is at https://github.com/12thpassengineer/immich. It is not an official Immich release.
+Its source code is at https://github.com/12thpassengineer/photu. It is not an official Immich release.
 
 | Program                                                       | Used for                          | License                             |
 | ------------------------------------------------------------- | --------------------------------- | ----------------------------------- |

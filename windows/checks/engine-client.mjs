@@ -1,4 +1,4 @@
-// Runs the engine and plays the part of Immich.exe for the checks.
+// Runs the engine and plays the part of Photu.exe for the checks.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';

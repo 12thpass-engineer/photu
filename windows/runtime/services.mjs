@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 import { toForwardSlashes } from './settings.mjs';
 
 // The website shows these, so everyone who uses the server can get its source code, as the licence asks.
-const REPOSITORY = 'https://github.com/12thpassengineer/immich';
+const REPOSITORY = 'https://github.com/12thpassengineer/photu';
 
 const execute = promisify(execFile);
 const run = (file, args, options) => execute(file, args, { windowsHide: true, ...options });
@@ -153,7 +153,7 @@ export class Services {
     this.#onState(this.state);
   }
 
-  async #startAll({ port, mediaLocation, policyFile, secrets, plan, env }, signal) {
+  async #startAll({ port, mediaLocation, policyFile, secrets, plan, env, prepare }, signal) {
     this.#secrets = secrets;
     if (!(await isPortFree(port))) {
       throw new Error(`Another program is using port ${port}. Close it, or restart this PC, then try again.`);
@@ -171,6 +171,7 @@ export class Services {
 
     this.#setState('starting', 'Starting the database');
     this.database = await this.#startDatabase(secrets.databasePassword, plan.database);
+    await prepare?.(this.database);
     signal.throwIfAborted();
 
     this.#setState('starting', 'Starting the job queue');

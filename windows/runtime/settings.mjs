@@ -12,6 +12,8 @@ const defaults = {
   setupComplete: false,
   port: 2283,
   mediaLocation: '',
+  // The letter its drive had, until the photo folders on that drive have followed.
+  movedFrom: null,
   storageLimitBytes: null,
   // What Immich keeps besides uploaded photos: previews, converted videos, the database, logs and cache.
   otherBytes: 0,

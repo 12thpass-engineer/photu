@@ -4,9 +4,9 @@
 
 Photu is built on the open-source photo server [Immich](https://github.com/immich-app/immich). It is packed as a normal Windows app, with extra features for people who already have folders full of photos.
 
-### [Download for Windows](https://github.com/12thpassengineer/immich/releases/latest/download/Photu-Setup.exe)
+### [Download for Windows](https://github.com/12thpassengineer/photu/releases/latest/download/Photu-Setup.exe)
 
-Free, and you don't need a GitHub account. [What's in this version](https://github.com/12thpassengineer/immich/releases/latest)
+Free, and you don't need a GitHub account. [What's in this version](https://github.com/12thpassengineer/photu/releases/latest)
 
 > **This is a test version.** Try it with copies of your photos first, and always keep a backup on another drive.
 
@@ -27,7 +27,7 @@ A graphics card is optional. It makes converting videos faster.
 
 ## Install it
 
-1. **[Download the installer](https://github.com/12thpassengineer/immich/releases/latest/download/Photu-Setup.exe)** and open it.
+1. **[Download the installer](https://github.com/12thpassengineer/photu/releases/latest/download/Photu-Setup.exe)** and open it.
 2. Windows may say **"Windows protected your PC"**, because the installer isn't signed yet. Choose **More info**, then **Run anyway**. The release page has a checksum if you want to verify your download.
 3. Follow the installer. It doesn't need an administrator password.
 
@@ -84,6 +84,7 @@ If Windows blocks the phone, the home page tells you what to press.
 | **Albums from folders**         | Turn one or many folders into albums at once                                                       |
 | **No double copies**            | A photo from your phone that is already in a connected folder isn't stored again                   |
 | **One storage folder**          | Everything is in one place, with one limit. A new installation finds it again                      |
+| **External drives**             | Keep the library on a USB drive. Photu doesn't start without it, and finds it again if Windows changes its letter |
 | **Encrypted vault**             | Optional, with a password and a recovery key                                                       |
 | **Resource limits**             | Limits for the processor, memory and graphics card, and a live view of what is used                |
 | **Locked settings**             | Only the admin can see or change them                                                              |
@@ -98,7 +99,8 @@ Phone backup, timeline, map, albums, sharing links and much more come from Immic
 - **It is not a backup by itself.** If that drive fails, the photos on it are gone.
 - **Emptying the trash deletes real files** in connected folders where you allowed changes.
 - **Face recognition and smart search are switched off** in this version.
-- Not tried on many PCs yet: the encrypted vault and the graphics card limit.
+- Not tried on many PCs yet: the encrypted vault, the graphics card limit and a library on a USB drive.
+- **Close Photu before you unplug its drive.**
 - Folders you connected are not encrypted by the vault.
 
 ## Where it comes from

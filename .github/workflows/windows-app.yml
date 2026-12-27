@@ -462,6 +462,11 @@ jobs:
           Get-ChildItem "$env:RUNNER_TEMP\installer" | ForEach-Object { '{0} {1:n0} MB' -f $_.Name, ($_.Length / 1MB) }
       - name: Install and uninstall it
         run: windows\checks\installer.ps1 -Setup "$env:RUNNER_TEMP\installer\Photu-Setup.exe" -Data "$env:RUNNER_TEMP\work\Window data"
+      - name: Install it over the earlier version
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          gh release download windows-test-1 --repo $env:GITHUB_REPOSITORY --pattern Photo-Server-Setup.exe --dir "$env:RUNNER_TEMP\earlier"
+          windows\checks\upgrade.ps1 -Earlier "$env:RUNNER_TEMP\earlier\Photo-Server-Setup.exe" -Setup "$env:RUNNER_TEMP\installer\Photu-Setup.exe" -Work "$env:RUNNER_TEMP\upgrade" -Photo "$env:RUNNER_TEMP\samples\plain.jpg"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Photu-Setup

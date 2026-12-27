@@ -1,4 +1,4 @@
-// Uses the real Immich.exe: its window, the Windows folder picker, the limits, the tray, the startup entry, and what
+// Uses the real Photu.exe: its window, the Windows folder picker, the limits, the tray, the startup entry, and what
 // is left after it is closed or killed.
 // Usage: node window.mjs <app folder> <work folder> <folder with sample photos> <folder with playwright-core> [--setup-only]
 import assert from 'node:assert/strict';

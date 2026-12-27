@@ -1,4 +1,4 @@
-# Installs Immich-Setup.exe like a user would, starts the installed app, then uninstalls it and checks nothing is lost.
+# Installs Photu-Setup.exe like a user would, starts the installed app, then uninstalls it and checks nothing is lost.
 param(
   [Parameter(Mandatory)] [string] $Setup,
   [Parameter(Mandatory)] [string] $Data # from an earlier run, already set up
