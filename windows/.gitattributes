@@ -1,3 +1,4 @@
 * text eol=lf
 *.patch -text
 *.png binary
+*.bmp binary

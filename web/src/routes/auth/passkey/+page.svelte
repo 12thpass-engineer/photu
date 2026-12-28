@@ -37,7 +37,7 @@
 
 <AuthPageLayout withHeader={false}>
   <div class="flex flex-col items-center gap-4">
-    <Logo variant="icon" size="giant" class={callback ? '' : 'animate-spin [animation-duration:8s]'} />
+    <Logo variant="icon" size="giant" class={callback ? '' : 'animate-pulse'} />
     <!-- Chrome Custom Tabs only open an app after a tap -->
     {#if callback}
       <Button href={callback} size="large" shape="round">{$t('continue')}</Button>

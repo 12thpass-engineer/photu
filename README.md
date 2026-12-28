@@ -1,3 +1,5 @@
+<img src="windows/images/logo.png" width="128" alt="The Photu logo" />
+
 # Photu: your own photo server on Windows
 
 **Next, next, next, and your PC is a private photo server.** No Docker, no separate server, no monthly fee.

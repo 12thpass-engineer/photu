@@ -303,7 +303,7 @@ jobs:
           Copy-Item "$env:RUNNER_TEMP\window" $app -Recurse
           Copy-Item windows\runtime, windows\ui $app -Recurse
           Copy-Item web\src\lib\assets\fonts\GoogleSans\GoogleSans.ttf "$app\ui"
-          Copy-Item design\immich-logo.svg "$app\ui\logo.svg"
+          Copy-Item design\photu-logo.svg "$app\ui\logo.svg"
           Set-Content "$app\runtime\media-types.json" '{"image":[".jpg"],"video":[".mp4"]}'
           New-Item -ItemType Directory "$app\node", "$env:RUNNER_TEMP\samples", "$env:RUNNER_TEMP\work" | Out-Null
           Copy-Item (Get-Command node).Source "$app\node"
