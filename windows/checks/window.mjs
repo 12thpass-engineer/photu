@@ -211,6 +211,7 @@ await heading(page, 'Photu is running');
 await page.getByRole('heading', { name: 'Connect a phone' }).waitFor();
 await page.getByRole('heading', { name: 'Resource usage' }).waitFor();
 assert.match(await page.locator('.usage').innerText(), /Processor\s+\d+%[\s\S]*Memory\s+\d+%, [\d.]+ (GB|MB)/);
+await page.getByRole('button', { name: 'Share your opinion' }).waitFor();
 await checkLayout(page, 'Home');
 ok('setup finishes with Photu running');
 
@@ -255,10 +256,15 @@ powershell('Remove-NetFirewallRule -DisplayName Photu');
 ok('phones can be allowed through Windows Firewall');
 
 // follow and contact
-const { links } = (await callHost('getAbout')).result;
+const { version, links } = (await callHost('getAbout')).result;
+const website = 'https://12thpass-engineer.darsan.co.in';
+assert.match(version, /^test \d+$/);
 assert.deepEqual(
-  [links.youtube, links.instagram, links.whatsapp, links.github],
+  [links.feedback, links.updates, links.privacy, links.youtube, links.instagram, links.whatsapp, links.github],
   [
+    `${website}/feedback?version=${encodeURIComponent(version)}`,
+    `${website}/updates?version=${encodeURIComponent(version)}`,
+    `${website}/privacy`,
     'https://www.youtube.com/channel/UCo1Ta7sBUs5FEEVvR397ylA',
     'https://www.instagram.com/12thpass_engineer/',
     'https://whatsapp.com/channel/0029VbCWIHw5Ui2XRRfOIW2v',
@@ -270,6 +276,32 @@ await page.getByRole('button', { name: 'Contact', exact: true }).click();
 await page.getByText('Made by 12thPass Engineer').waitFor();
 await checkLayout(page, 'Contact');
 ok('the contact page has the right links, and no other address can be opened');
+
+/** Presses a button, and looks for its address in the browser that Windows starts. */
+const checkOpens = async (name, address) => {
+  powershell('Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue');
+  await page.getByRole('button', { name }).click();
+  await until(
+    `${address} to open`,
+    () => powershell(`@(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and "$($_.CommandLine)".Contains('${address}') }).Count`) !== '0',
+    30,
+  );
+};
+for (const [name, address] of [
+  ['Send feedback', links.feedback],
+  ['Get update emails', links.updates],
+  ['Privacy', links.privacy],
+  [/^YouTube/, links.youtube],
+  [/^Instagram/, links.instagram],
+  [/^WhatsApp/, links.whatsapp],
+  [/^GitHub/, links.github],
+]) {
+  await checkOpens(name, address);
+}
+await page.getByRole('button', { name: 'Home', exact: true }).click();
+await checkOpens('Share your opinion', links.feedback);
+powershell('Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue');
+ok('every link opens its own page in the browser');
 
 // tray and startup
 assert.equal(startupEntry(), `"${program}" --background`);

@@ -29,6 +29,21 @@ const createPlaces = (report) =>
 
 const createOpener = (report) => (name, label, kind) => actionButton({ label, kind, report }, () => call('openLink', { name }));
 
+const OPINION = 'Something broken, or something missing? Tell us. No degree needed.';
+
+/** The small way to the feedback form at the end of the home page. */
+export const createOpinion = (report) => {
+  const element = h('section', {}, h('p', {}, OPINION), h('div', { class: 'actions' }, createOpener(report)('feedback', 'Share your opinion')));
+  element.hidden = true;
+  call('getAbout').then(
+    ({ links }) => {
+      element.hidden = !links.feedback;
+    },
+    (error) => report(error.message),
+  );
+  return element;
+};
+
 /** Asks for nothing here: the form is on the website, and the user decides there. */
 const createUpdates = (open) =>
   h(
@@ -56,7 +71,8 @@ export const contactPage = () => {
             'section',
             {},
             h('h2', {}, 'Tell us what you think'),
-            h('p', {}, 'Report a problem, suggest something or share how it went. The form opens in your browser.'),
+            h('p', {}, OPINION),
+            h('p', { class: 'note' }, 'The form opens in your browser. Photu only tells it which version you have.'),
             h('div', { class: 'actions' }, open('feedback', 'Send feedback', 'primary')),
           ),
           createUpdates(open),

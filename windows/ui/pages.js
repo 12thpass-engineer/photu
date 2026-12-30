@@ -1,7 +1,7 @@
 // The pages after setup.
 import { call, on } from './bridge.js';
 import { aiChoices, backgroundChoices, performanceChoices } from './choices.js';
-import { contactPage } from './contact.js';
+import { contactPage, createOpinion } from './contact.js';
 import { askFirst } from './dialogs.js';
 import { createUnlockForm, createVaultSettings } from './vault.js';
 import { actionButton, checkbox, createDriveMap, createLimitControl, count, createReport, describePhotos, h, size } from './parts.js';
@@ -191,7 +191,7 @@ const homePage = ({ store, signal }) => {
   };
   on('state', show, signal);
   show(store.status.state);
-  return [h('div', { class: 'home' }, h('div', { class: 'home-main' }, title, text, actions, element, details), createUsage(signal))];
+  return [h('div', { class: 'home' }, h('div', { class: 'home-main' }, title, text, actions, element, details, h('div', { class: 'sections' }, createOpinion(report))), createUsage(signal))];
 };
 
 const createSignIn = (onSignedIn) => {

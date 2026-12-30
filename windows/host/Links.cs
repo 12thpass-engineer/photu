@@ -10,7 +10,7 @@ internal static class Links
     public const string Version = "test 3";
 
     /// <summary>Has the forms for feedback and update emails. Their buttons stay hidden while this is empty.</summary>
-    private const string Website = "";
+    private const string Website = "https://12thpass-engineer.darsan.co.in";
 
     private static readonly Dictionary<string, string> Pages = new()
     {
