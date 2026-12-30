@@ -25669,7 +25669,8 @@
         "enum": [
           "imports",
           "thumbnails",
-          "videos"
+          "videos",
+          "ai"
         ],
         "type": "string"
       },

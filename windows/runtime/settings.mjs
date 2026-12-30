@@ -24,6 +24,8 @@ const defaults = {
   // Shares of this PC, in percent.
   resources: { cpuPercent: 50, memoryPercent: 50, graphicsPercent: 80, graphics: null },
   lastNightlyAt: 0,
+  // The AI features are a separate download, and finding faces is a choice of its own.
+  ai: { isOn: false, faces: false },
   // Whether a finished or interrupted change to the vault left files outside it that this app put there.
   isContentLeft: false,
   // Whether seeing and changing the settings needs the admin's sign-in.

@@ -1,6 +1,6 @@
-// The first run: seven steps from checking this PC to creating the admin account.
+// The first run: eight steps from checking this PC to creating the admin account.
 import { call, on } from './bridge.js';
-import { backgroundChoices, getSuggestedResources, performanceChoices } from './choices.js';
+import { aiChoices, backgroundChoices, getSuggestedResources, performanceChoices } from './choices.js';
 import {
   actionButton,
   checkbox,
@@ -230,6 +230,12 @@ const performanceStep = ({ store, choices }) => [
   performanceChoices(store.assessment, choices.resources),
 ];
 
+const aiStep = ({ choices }) => [
+  h('h1', {}, 'Do you want AI features?'),
+  h('p', { class: 'intro' }, 'They are optional, and you can add or remove them later. The download starts after setup, while you use Photu.'),
+  aiChoices(choices.ai),
+];
+
 const backgroundStep = ({ choices }) => [
   h('h1', {}, 'Keep Photu running in the background?'),
   h('p', { class: 'intro' }, 'Phones can only connect while Photu is running. Without the first option, closing the window stops it.'),
@@ -243,6 +249,7 @@ const saveSetup = async ({ choices }) => {
     mediaLocation: choices.location.path,
     storageLimitBytes: choices.limitBytes,
     resources: choices.resources,
+    ai: choices.ai,
     folders: choices.folders.map(({ path, readOnly }) => ({ path, readOnly })),
   });
   if (recoveryKey) {
@@ -324,12 +331,13 @@ const STEPS = [
   { name: 'Storage', render: storageStep },
   { name: 'Encryption', render: vaultStep, next: 'Continue', onNext: prepareVault, busy: 'Checking' },
   { name: 'Performance', render: performanceStep },
+  { name: 'AI features', render: aiStep },
   { name: 'Background', render: backgroundStep, next: 'Start Photu', onNext: saveSetup },
   { name: 'Your account', render: accountStep, isLast: true },
 ];
 
 export const showSetup = async ({ store, onDone, onOpen }) => {
-  const choices = { folders: [], background: await call('getBackground') };
+  const choices = { folders: [], ai: { isOn: false, faces: false }, background: await call('getBackground') };
   let controller = new AbortController();
 
   const goTo = (index) => {

@@ -24,7 +24,6 @@ import {
   mdiMapMarkerOutline,
   mdiMapOutline,
   mdiServer,
-  mdiStateMachine,
   mdiSync,
   mdiTagMultipleOutline,
   mdiThemeLightDark,
@@ -188,6 +187,10 @@ export const getPagesProvider = ($t: MessageFormatter) => {
       title: $t('review_duplicates'),
       icon: mdiContentDuplicate,
       href: Route.duplicatesUtility(),
+      $if: () => {
+        const { machineLearning } = readPreloadedQuery(getUserConfigQuery());
+        return machineLearning.enabled && machineLearning.clip.enabled && machineLearning.duplicateDetection.enabled;
+      },
     },
     {
       title: $t('review_large_files'),
@@ -199,12 +202,7 @@ export const getPagesProvider = ($t: MessageFormatter) => {
       icon: mdiCrosshairsGps,
       href: Route.geolocationUtility(),
     },
-    {
-      title: $t('workflows'),
-      icon: mdiStateMachine,
-      href: Route.workflows(),
-    },
-  ].map((route) => ({ ...route, $if: () => authManager.authenticated }));
+  ].map(({ $if, ...route }) => ({ ...route, $if: () => authManager.authenticated && ($if?.() ?? true) }));
 
   return defaultProvider({ name: $t('page'), actions: [...userPages, ...utilityPages, ...adminPages] });
 };

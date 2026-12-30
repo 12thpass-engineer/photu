@@ -1,6 +1,6 @@
 // The pages after setup.
 import { call, on } from './bridge.js';
-import { backgroundChoices, performanceChoices } from './choices.js';
+import { aiChoices, backgroundChoices, performanceChoices } from './choices.js';
 import { askFirst } from './dialogs.js';
 import { createUnlockForm, createVaultSettings } from './vault.js';
 import { actionButton, checkbox, createDriveMap, createLimitControl, count, createReport, describePhotos, h, size } from './parts.js';
@@ -99,6 +99,7 @@ const WORK = {
   imports: 'Reading new photos',
   thumbnails: 'Making previews',
   videos: 'Converting videos',
+  ai: 'Looking at photos with AI',
 };
 
 /** The work going on now: how many files are done, and how many are left. */
@@ -436,6 +437,46 @@ const performancePage = ({ store }) => {
   ];
 };
 
+const AI_PHASES = {
+  off: 'The AI features are off.',
+  ready: 'The AI features are on. New photos are looked at by themselves.',
+};
+
+const aiPage = ({ signal }) => {
+  const content = h('div', { class: 'stack' });
+  const progress = h('p', { class: 'progress', role: 'status' });
+  const { element, report } = createReport();
+  const showState = ({ phase, detail }) => {
+    progress.textContent = phase === 'failed' ? '' : phase === 'downloading' ? `${detail}. You can keep using Photu. It restarts by itself when this is done.` : AI_PHASES[phase];
+    if (phase === 'failed') {
+      report(detail);
+    }
+  };
+  on('ai', showState, signal);
+  const load = async () => {
+    const { state, ...ai } = await call('getAi');
+    const save = actionButton({ label: 'Save', busy: 'Saving', kind: 'primary', disabled: state.phase !== 'failed', report }, async () => {
+      await call('setAi', ai);
+      await load();
+    });
+    content.replaceChildren(
+      aiChoices(ai, () => {
+        save.disabled = false;
+      }),
+      h('div', { class: 'actions' }, save),
+    );
+    showState(state);
+  };
+  load().catch((error) => report(error.message));
+  return [
+    h('h1', {}, 'AI features'),
+    h('p', { class: 'intro' }, 'Optional. They run on this PC, and your photos are not sent anywhere. Turning them off frees their space.'),
+    progress,
+    content,
+    element,
+  ];
+};
+
 const backgroundPage = () => {
   const content = h('div');
   const { element, report } = createReport();
@@ -462,6 +503,7 @@ export const PAGES = [
   { name: 'Photo folders', icon: 'folder', isPrivate: true, render: foldersPage },
   { name: 'Storage', icon: 'drive', isPrivate: true, render: storagePage },
   { name: 'Performance', icon: 'speed', isPrivate: true, render: performancePage },
+  { name: 'AI features', icon: 'ai', isPrivate: true, render: aiPage },
   { name: 'Background', icon: 'background', isPrivate: true, render: backgroundPage },
   { name: 'Security', icon: 'lock', isPrivate: true, render: securityPage },
 ];

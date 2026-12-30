@@ -117,6 +117,7 @@ export interface EnvData {
   storage: {
     ignoreMountCheckErrors: boolean;
     mediaLocation?: string;
+    findMissing?: boolean;
     policyFile?: string;
     usageUrl?: string;
   };
@@ -389,6 +390,7 @@ const getEnv = (): EnvData => {
     storage: {
       ignoreMountCheckErrors: !!dto.IMMICH_IGNORE_MOUNT_CHECK_ERRORS,
       mediaLocation: dto.IMMICH_MEDIA_LOCATION,
+      findMissing: dto.IMMICH_HOST_FIND_MISSING,
       policyFile: dto.IMMICH_HOST_POLICY_FILE,
       usageUrl: dto.IMMICH_HOST_USAGE_URL,
     },

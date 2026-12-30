@@ -1,7 +1,7 @@
 # Programs included with Immich for Windows
 
 Immich for Windows is Immich 4.0.1 with changes, and is licensed under the GNU Affero General Public License v3.
-Its source code is at https://github.com/12thpassengineer/photu. It is not an official Immich release.
+Its source code is at https://github.com/12thpass-engineer/photu. It is not an official Immich release.
 
 | Program                                                       | Used for                          | License                             |
 | ------------------------------------------------------------- | --------------------------------- | ----------------------------------- |
@@ -20,6 +20,18 @@ Its source code is at https://github.com/12thpassengineer/photu. It is not an of
 | [ExifTool](https://exiftool.org)                              | Reading and writing photo details | Artistic License or GPL             |
 | [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2) | Showing the window | BSD 3-Clause               |
 | [Google Sans](https://fonts.google.com)                       | The font                          | SIL Open Font License               |
+
+## The optional AI features
+
+These are downloaded only when you turn the AI features on. The licences of the Python packages are inside that download.
+
+| Program or model                                              | Used for                          | License                             |
+| ------------------------------------------------------------- | --------------------------------- | ----------------------------------- |
+| [Python](https://www.python.org)                              | Running Immich's AI program       | Python Software Foundation License  |
+| [ONNX Runtime](https://onnxruntime.ai)                        | Running the models                | MIT                                 |
+| [SigLIP 2](https://huggingface.co/immich-app/ViT-B-16-SigLIP2__webli) | Searching by what is in a photo | Apache 2.0                    |
+| [PP-OCRv5](https://huggingface.co/immich-app/PP-OCRv5_mobile) | Reading text in photos            | Apache 2.0                          |
+| [buffalo_l by InsightFace](https://github.com/deepinsight/insightface) | Finding faces            | Non-commercial research purposes only |
 
 HEVC, the format of iPhone photos, is covered by patents in some countries. Check whether you need a license before you
 give this app to other people.

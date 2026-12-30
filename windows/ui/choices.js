@@ -71,6 +71,44 @@ export const performanceChoices = ({ limits, graphics }, resources, onChange = (
   );
 };
 
+/** The AI features. Nothing is downloaded until the user asks for it. */
+export const aiChoices = (ai, onChange = () => {}) => {
+  const faces = h(
+    'div',
+    { class: 'stack' },
+    checkbox(
+      {
+        label: 'Also find faces',
+        note: "Groups photos by person. Uses Immich's face model, which InsightFace allows for non-commercial research purposes only.",
+        checked: ai.faces,
+      },
+      (isWanted) => onChange(Object.assign(ai, { faces: isWanted })),
+    ),
+    h(
+      'p',
+      { class: 'notice' },
+      'Going through your photos can slow this PC down for hours the first time, and needs more memory. 16 GB is comfortable. A graphics card is not needed.',
+    ),
+  );
+  faces.hidden = !ai.isOn;
+  return h(
+    'div',
+    { class: 'stack' },
+    checkbox(
+      {
+        label: 'Download the AI features',
+        note: 'Search photos by what is in them, find duplicates and read text in pictures. Downloads about 1.5 GB and needs about 4 GB of space. Everything stays on this PC.',
+        checked: ai.isOn,
+      },
+      (isOn) => {
+        faces.hidden = !isOn;
+        onChange(Object.assign(ai, { isOn }));
+      },
+    ),
+    faces,
+  );
+};
+
 export const getSuggestedResources = ({ limits, suggestedGraphics }) => ({
   cpuPercent: limits.cpu.suggested,
   memoryPercent: limits.memory.suggested,

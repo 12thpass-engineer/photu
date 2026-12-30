@@ -11,7 +11,9 @@ on:
       - 'i18n/**'
       - 'native/**'
       - 'packages/**'
+      - 'machine-learning/immich_ml/**'
       - '.github/workflows/windows-app.yml'
+      - '.github/workflows/windows-ai.yml'
 
 # a newer push replaces the run of an older one
 concurrency:
@@ -405,9 +407,12 @@ jobs:
             "===== $($_.FullName)"
             Get-Content $_ | Where-Object { $_ -notmatch 'dependencies initialized|RouterExplorer|RoutesResolver|succeeded$' } | Select-Object -Last 45
           }
+  ai:
+    uses: ./.github/workflows/windows-ai.yml
+
   app:
     name: Assemble and use the app
-    needs: [server, scanner, database, queue, official-data, window, image-library]
+    needs: [server, scanner, database, queue, official-data, window, image-library, ai]
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -424,6 +429,15 @@ jobs:
           gh run download $env:GITHUB_RUN_ID --repo $env:GITHUB_REPOSITORY --pattern 'part-*' --dir $parts
           gh release download "v$env:FFMPEG_VERSION" --repo jellyfin/jellyfin-ffmpeg --pattern '*_portable_win64-clang-gpl.zip' --output "$parts\ffmpeg.zip"
           windows\assemble.ps1 -Parts $parts -App "$env:RUNNER_TEMP\Photu"
+      - name: Name the AI package that belongs to this version
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          gh run download $env:GITHUB_RUN_ID --repo $env:GITHUB_REPOSITORY --name Photu-AI --dir "$env:RUNNER_TEMP\ai-package"
+          $file = Get-Item "$env:RUNNER_TEMP\ai-package\Photu-AI.zip"
+          $sum = (Get-FileHash $file).Hash.ToLower()
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/ai-$($sum.Substring(0, 12))/Photu-AI.zip"
+          @{ url = $url; sha256 = $sum; bytes = $file.Length } | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP\Photu\runtime\ai.json"
+          Get-Content "$env:RUNNER_TEMP\Photu\runtime\ai.json"
       - name: Get sample photos
         run: |
           $samples = New-Item -ItemType Directory "$env:RUNNER_TEMP\samples"
@@ -452,6 +466,19 @@ jobs:
               "===== $folder, $($_.Name)"
               Get-Content $_ | Where-Object { $_ -notmatch 'dependencies initialized|RouterExplorer|RoutesResolver|succeeded$' } | Select-Object -Last 70
             }
+          }
+      - name: Use the AI features
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          # a public domain NASA portrait
+          Invoke-WebRequest 'https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.0/skimage/data/astronaut.png' -OutFile "$env:RUNNER_TEMP\face.png" -MaximumRetryCount 6 -RetryIntervalSec 10
+          node windows/checks/ai-app.mjs "$env:RUNNER_TEMP\Photu" "$env:RUNNER_TEMP\ai-work" "$env:RUNNER_TEMP\face.png" "$env:RUNNER_TEMP\ai-package\Photu-AI.zip"
+      - name: Show the AI logs
+        if: failure()
+        run: |
+          Get-ChildItem "$env:RUNNER_TEMP\ai-work\AI library\system\logs" -File -ErrorAction SilentlyContinue | ForEach-Object {
+            "===== $($_.Name)"
+            Get-Content $_ | Where-Object { $_ -notmatch 'dependencies initialized|RouterExplorer|RoutesResolver|succeeded$' } | Select-Object -Last 50
           }
       - name: Make the installer
         run: |

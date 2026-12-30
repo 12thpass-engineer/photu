@@ -171,6 +171,18 @@ await page.getByRole('slider', { name: 'Memory' }).fill('45');
 await checkLayout(page, 'Performance');
 await page.getByRole('button', { name: 'Continue' }).click();
 
+const getAiChoice = () => page.getByRole('checkbox', { name: 'Download the AI features' });
+const getFacesChoice = () => page.getByRole('checkbox', { name: 'Also find faces' });
+assert.equal(await getAiChoice().isChecked(), false, 'nothing is downloaded unless chosen');
+assert.equal(await getFacesChoice().isVisible(), false);
+await getAiChoice().check();
+assert.equal(await getFacesChoice().isChecked(), false, 'finding faces is a choice of its own');
+await page.getByText('non-commercial research purposes only').waitFor();
+await page.getByText('can slow this PC down').waitFor();
+await checkLayout(page, 'AI features');
+await getAiChoice().uncheck();
+await page.getByRole('button', { name: 'Continue' }).click();
+
 const getKeepRunning = () => page.getByRole('checkbox', { name: 'Keep running when I close the window' });
 const getStartWithWindows = () => page.getByRole('checkbox', { name: 'Start Photu when I sign in to Windows' });
 assert.deepEqual([await getKeepRunning().isChecked(), await getStartWithWindows().isChecked()], [false, false], 'off unless chosen');
@@ -250,7 +262,7 @@ assert.equal(powershell('@(Get-Process Photu).Count'), '1', 'opening it twice sh
 ok('it keeps running in the tray, and opening it again brings the window back');
 
 // locked after the window was closed
-for (const name of ['Photo folders', 'Storage', 'Performance', 'Background', 'Security']) {
+for (const name of ['Photo folders', 'Storage', 'Performance', 'AI features', 'Background', 'Security']) {
   await page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
   await page.getByText('Settings are locked').waitFor();
 }

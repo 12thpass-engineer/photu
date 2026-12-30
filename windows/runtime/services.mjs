@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 import { toForwardSlashes } from './settings.mjs';
 
 // The website shows these, so everyone who uses the server can get its source code, as the licence asks.
-const REPOSITORY = 'https://github.com/12thpassengineer/photu';
+const REPOSITORY = 'https://github.com/12thpass-engineer/photu';
 
 const execute = promisify(execFile);
 const run = (file, args, options) => execute(file, args, { windowsHide: true, ...options });
@@ -48,6 +48,7 @@ export class Services {
   #databaseProcess;
   #queue;
   #server;
+  #ai;
   #secrets;
   #config;
   #turn = Promise.resolve();
@@ -153,7 +154,7 @@ export class Services {
     this.#onState(this.state);
   }
 
-  async #startAll({ port, mediaLocation, policyFile, secrets, plan, env, prepare }, signal) {
+  async #startAll({ port, mediaLocation, policyFile, secrets, plan, env, prepare, ai }, signal) {
     this.#secrets = secrets;
     if (!(await isPortFree(port))) {
       throw new Error(`Another program is using port ${port}. Close it, or restart this PC, then try again.`);
@@ -177,8 +178,15 @@ export class Services {
     this.#setState('starting', 'Starting the job queue');
     this.#queue = await this.#startQueue(secrets.queuePassword, signal);
 
+    let aiEnv = { IMMICH_CONFIG_MACHINE_LEARNING_ENABLED: 'false' };
+    if (ai) {
+      this.#setState('starting', 'Starting the AI features');
+      aiEnv = await this.#startAi(ai, signal);
+      signal.throwIfAborted();
+    }
+
     this.#setState('starting', 'Starting Photu');
-    this.#server = await this.#startServer({ port, mediaLocation, policyFile, env: { ...plan.server, ...env } });
+    this.#server = await this.#startServer({ port, mediaLocation, policyFile, env: { ...plan.server, ...env, ...aiEnv } });
     await this.#waitForServer(port, signal);
     this.#watchForCrash(this.#server);
     this.#setState('ready');
@@ -193,6 +201,13 @@ export class Services {
       await server.exited;
     }
     this.#server = undefined;
+
+    const ai = this.#ai;
+    this.#ai = undefined;
+    if (ai && ai.child.exitCode === null) {
+      await run('taskkill', ['/PID', String(ai.child.pid), '/T', '/F']).catch(() => {});
+      await ai.exited;
+    }
 
     const queue = this.#queue;
     if (queue && queue.child.exitCode === null) {
@@ -343,6 +358,47 @@ export class Services {
     }
     child.kill();
     throw new Error(`The job queue did not start. The reason is in ${path.join(this.#folders.logs, 'queue.log')}`);
+  }
+
+  /** Photu works without it, so it never keeps the rest from starting. It ends by itself when idle, to free memory. */
+  async #startAi({ program, folder, env, faces }, signal) {
+    const port = await findFreePort();
+    const ai = {};
+    const log = await this.#openLog('ai');
+    const open = () => {
+      ai.startedAt = Date.now();
+      ai.child = spawn(program, ['serve.py', String(port)], {
+        cwd: folder,
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, TEMP: this.#folders.temporary, TMP: this.#folders.temporary, NO_COLOR: 'true', ...env },
+      });
+      ai.exited = whenExited(ai.child);
+      ai.child.stdout.pipe(log, { end: false });
+      ai.child.stderr.pipe(log, { end: false });
+      void ai.exited.then(async () => {
+        await sleep(Date.now() - ai.startedAt < 60_000 ? 30_000 : 500, undefined, { ref: false });
+        if (this.#ai === ai) {
+          open();
+        }
+      });
+    };
+    this.#ai = ai;
+    open();
+    const deadline = Date.now() + 60_000;
+    while (Date.now() < deadline && ai.child.exitCode === null) {
+      signal.throwIfAborted();
+      if (await fetch(`http://127.0.0.1:${port}/ping`).then((response) => response.ok, () => false)) {
+        break;
+      }
+      await sleep(300);
+    }
+    return {
+      IMMICH_CONFIG_MACHINE_LEARNING_ENABLED: 'true',
+      IMMICH_CONFIG_MACHINE_LEARNING_URLS: `http://127.0.0.1:${port}`,
+      IMMICH_CONFIG_MACHINE_LEARNING_FACIAL_RECOGNITION_ENABLED: String(faces),
+      IMMICH_HOST_FIND_MISSING: 'true',
+    };
   }
 
   async #startServer({ port, mediaLocation, policyFile, env }) {

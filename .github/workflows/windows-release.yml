@@ -27,9 +27,15 @@ jobs:
           set -euo pipefail
           read -r run commit < <(gh run list --repo "$GITHUB_REPOSITORY" --workflow windows-app.yml --status success --limit 1 --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
           # The installer has to be made from exactly the code that this tag publishes.
-          git diff --stat --exit-code "$commit" HEAD -- windows server web native packages i18n open-api design pnpm-lock.yaml ':!windows/images' ':!windows/checks' ':!windows/RELEASE.md'
+          git diff --stat --exit-code "$commit" HEAD -- windows server web native packages i18n open-api design machine-learning/immich_ml pnpm-lock.yaml ':!windows/images' ':!windows/checks' ':!windows/RELEASE.md'
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --name Photu-Setup --dir installer
           mv installer/Photu-Setup.exe Photu-Setup.exe
+          # The app downloads its AI features from a release named after their contents.
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name Photu-AI --dir ai
+          ai="ai-$(sha256sum ai/Photu-AI.zip | cut -c1-12)"
+          if ! gh release view "$ai" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$ai" ai/Photu-AI.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --prerelease --title "AI features for Photu" --notes "Photu downloads this by itself when you turn on the AI features. You don't need to download it here."
+          fi
           sum=$(sha256sum Photu-Setup.exe | cut -d' ' -f1)
           { cat windows/RELEASE.md; printf '\nSHA-256 of the installer: `%s`\n' "$sum"; } > notes.md
           [[ "$TAG" =~ ^windows-test-[0-9]+$ ]]

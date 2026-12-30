@@ -49,6 +49,8 @@ let admin;
 let isLockWanted = isSetUp;
 const isLocked = () => isLockWanted && !admin;
 let hasVault = false;
+let ai = { isOn: false, faces: false };
+let aiState = { phase: 'off', detail: '' };
 let limitBytes = 565 * GIB;
 let folders = [
   { id: '1', paths: ['E:\\Photos\\Family'], photos: 12_481, videos: 312, bytes: 148 * GIB, readOnly: true, refreshedAt: 'x' },
@@ -169,6 +171,12 @@ const answers = {
     limitBytes = bytes;
   },
   setResources: () => {},
+  getAi: () => ({ ...ai, state: aiState }),
+  setAi: async (wanted) => {
+    ai = wanted;
+    aiState = wanted.isOn ? { phase: 'downloading', detail: 'Downloading the AI program, 42%' } : { phase: 'off', detail: '' };
+    emit('ai', aiState);
+  },
   getAddresses: () => [{ name: 'Wi-Fi', url: 'http://192.168.1.20:2283' }],
   getPhoneAccess: () => ({ isAllowed: query.get('phones') !== 'blocked', isPublicNetwork: query.get('phones') === 'public' }),
   allowPhones: () => wait(500),

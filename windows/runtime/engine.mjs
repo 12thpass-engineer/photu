@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { Ai } from './ai.mjs';
 import { HIDDEN_REASON, createSignInCheck, guard, passesSignInCheck } from './access.mjs';
 import { createChannel } from './channel.mjs';
 import { analyseFolder, findMediaLocationProblem, findPhotoFolderProblem, getDrive, isInside } from './folders.mjs';
@@ -58,6 +59,8 @@ const announceLock = () => {
 const describeState = ({ phase, detail }) => ({ phase, detail: phase === 'failed' && isLocked() ? HIDDEN_REASON : detail });
 
 const services = new Services({ app, data, onState: (state) => channel.emit('state', describeState(state)) });
+
+const ai = new Ai({ app, onState: (state) => channel.emit('ai', state) });
 
 const vault = new Vault({
   app,
@@ -233,6 +236,7 @@ const measure = async () => {
 const useFolder = async (folder) => {
   settings.use(getSystemFolder(folder));
   services.use(getSystemFolder(folder));
+  ai.use(getSystemFolder(folder));
   currentFolder = folder;
   await settings.load();
   await vault.use(folder);
@@ -320,6 +324,8 @@ const checkResources = ({ cpuPercent, memoryPercent, graphicsPercent, graphics: 
   return { cpuPercent, memoryPercent, graphicsPercent, graphics: chosen };
 };
 
+const checkAi = ({ isOn, faces }) => ({ isOn: isOn === true, faces: isOn === true && faces === true });
+
 const start = async () => {
   await findFolder();
   if (findProblem) {
@@ -335,6 +341,8 @@ const start = async () => {
   await settings.update({}); // Photu needs the rules beside the settings before it starts
   const chosen = graphics.find(({ id, works }) => works && id === resources.graphics);
   const { cpus, memoryMb } = resolveResources(resources);
+  const { faces } = settings.values.ai;
+  const hasAi = settings.values.ai.isOn && (await ai.isReady({ faces }));
   await channel.ask('applyLimits', { cpuPercent: resources.cpuPercent, memoryMb, graphicsPercent: chosen ? resources.graphicsPercent : 100 });
   const { env, nightlyAt } = await planDailyWork({ mediaLocation, lastNightlyAt });
   await services.start({
@@ -343,11 +351,11 @@ const start = async () => {
     policyFile: settings.policyFile,
     prepare: followDrive,
     secrets: await settings.loadSecrets(services.databaseFolder),
-    plan: planResources({ cpus, memoryMb }),
+    plan: planResources({ cpus, memoryMb, hasAi }),
+    ai: hasAi ? { ...ai.describe(cpus), faces } : undefined,
     env: {
       ...env,
       ...getGraphicsEnv(chosen, graphics),
-      IMMICH_CONFIG_MACHINE_LEARNING_ENABLED: 'false',
       IMMICH_HOST_USAGE_URL: `http://127.0.0.1:${usageServer.address().port}/${usageSecret}`,
     },
   });
@@ -358,6 +366,25 @@ const start = async () => {
     await settings.update({ hasAdmin: true });
   }
   void measure().catch((error) => console.error(error));
+  void ai.refresh(settings.values.ai).then(prepareAi);
+};
+
+const restart = async () => {
+  await services.stop();
+  await start();
+};
+
+/** Downloads the AI features if they were chosen and are not here yet, then starts them. Photu runs meanwhile. */
+const prepareAi = async () => {
+  const { isOn, faces } = settings.values.ai;
+  if (!isOn || !settings.values.hasAdmin || ai.isBusy || (await ai.isReady({ faces }))) {
+    return;
+  }
+  const { usedBytes } = await describeLocation(settings.values.mediaLocation);
+  const isInstalled = await ai.install({ faces, limitLeftBytes: settings.values.storageLimitBytes - usedBytes });
+  if (isInstalled && services.isReady) {
+    await restart().catch((error) => console.error(error));
+  }
 };
 
 const getAddresses = () =>
@@ -446,7 +473,7 @@ const methods = {
     return describeLocation(folder);
   },
 
-  completeSetup: async ({ mediaLocation, storageLimitBytes, resources, folders, encryption }) => {
+  completeSetup: async ({ mediaLocation, storageLimitBytes, resources, folders, encryption, ai: wanted = {} }) => {
     const location = path.resolve(mediaLocation);
     const problem = await findMediaLocationProblem(location);
     if (problem) {
@@ -460,6 +487,7 @@ const methods = {
     const checked = checkResources(resources);
     settings.use(getSystemFolder(location));
     services.use(getSystemFolder(location));
+    ai.use(getSystemFolder(location));
     currentFolder = location;
     const id = randomUUID();
     await vault.use(location);
@@ -483,6 +511,7 @@ const methods = {
       mediaLocation: location,
       storageLimitBytes,
       resources: checked,
+      ai: checkAi(wanted),
       pendingFolders: folders,
       port,
     });
@@ -511,10 +540,7 @@ const methods = {
     await services.stop();
     await vault.close();
   },
-  restart: async () => {
-    await services.stop();
-    await start();
-  },
+  restart,
 
   createAdmin: async ({ isLocked: isWanted = true, ...account }) => {
     await client.createAdmin(account);
@@ -524,6 +550,7 @@ const methods = {
       await addFolder(folder).catch((error) => problems.push(`${folder.path}: ${error.message}`));
     }
     await settings.update({ pendingFolders: [] });
+    void prepareAi();
     return { problems };
   },
 
@@ -651,6 +678,23 @@ const methods = {
     await settings.update({ resources: checkResources(resources) });
   },
 
+  getAi: async () => ({ ...settings.values.ai, state: ai.state }),
+
+  setAi: async (wanted) => {
+    const chosen = checkAi(wanted);
+    ai.cancel();
+    await settings.update({ ai: chosen });
+    const isReady = chosen.isOn && (await ai.isReady(chosen));
+    if (services.isReady && (isReady || !chosen.isOn)) {
+      await restart();
+    }
+    if (!chosen.isOn) {
+      await ai.remove();
+    } else if (!isReady) {
+      void prepareAi();
+    }
+  },
+
   getAddresses,
 };
 
@@ -658,6 +702,7 @@ const quit = async () => {
   for (const analysis of analyses.values()) {
     analysis.abort();
   }
+  ai.cancel();
   await services.stop();
   await vault.close();
   process.exit(0);

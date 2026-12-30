@@ -9419,7 +9419,8 @@ export enum SearchSuggestionType {
 export enum HostProgressName {
     Imports = "imports",
     Thumbnails = "thumbnails",
-    Videos = "videos"
+    Videos = "videos",
+    Ai = "ai"
 }
 export enum SharedLinkType {
     Album = "ALBUM",

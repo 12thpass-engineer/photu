@@ -17,7 +17,7 @@ import {
   UsageByUserDto,
   parseHostUsage,
 } from 'src/dtos/server.dto.js';
-import { ImmichWorker, QueueName, StorageFolder, SystemMetadataKey } from 'src/enum.js';
+import { ImmichWorker, JobName, QueueName, StorageFolder, SystemMetadataKey } from 'src/enum.js';
 import { UserStatsQueryResponse } from 'src/repositories/user.repository.js';
 import { Resource } from 'src/resource-paths.js';
 import { BaseService } from 'src/services/base.service.js';
@@ -33,10 +33,11 @@ import {
 import { ProgressTracker } from 'src/utils/progress.js';
 
 const PROGRESS_INTERVAL_MS = 2000;
-const PROGRESS_QUEUES: Record<HostProgress['name'], QueueName> = {
-  imports: QueueName.MetadataExtraction,
-  thumbnails: QueueName.ThumbnailGeneration,
-  videos: QueueName.VideoConversion,
+const PROGRESS_QUEUES: Record<HostProgress['name'], QueueName[]> = {
+  imports: [QueueName.MetadataExtraction],
+  thumbnails: [QueueName.ThumbnailGeneration],
+  videos: [QueueName.VideoConversion],
+  ai: [QueueName.SmartSearch, QueueName.FaceDetection, QueueName.Ocr],
 };
 
 @Injectable()
@@ -54,6 +55,19 @@ export class ServerService extends BaseService {
     this.progressTimer = setInterval(() => void this.reportProgress(usageUrl), PROGRESS_INTERVAL_MS);
   }
 
+  @OnEvent({ name: 'AppBootstrap', workers: [ImmichWorker.Microservices] })
+  async onFindMissing() {
+    if (!this.configRepository.getEnv().storage.findMissing) {
+      return;
+    }
+
+    await this.jobRepository.queueAll([
+      { name: JobName.SmartSearchQueueAll, data: { force: false } },
+      { name: JobName.AssetDetectFacesQueueAll, data: { force: false } },
+      { name: JobName.OcrQueueAll, data: { force: false } },
+    ]);
+  }
+
   @OnEvent({ name: 'AppShutdown' })
   onProgressStop() {
     clearInterval(this.progressTimer);
@@ -61,9 +75,13 @@ export class ServerService extends BaseService {
 
   private async reportProgress(usageUrl: string) {
     try {
-      for (const [name, queue] of Object.entries(PROGRESS_QUEUES)) {
-        const { active, waiting, delayed } = await this.jobRepository.getJobCounts(queue);
-        this.progressTracker.update(name, active + waiting + delayed);
+      for (const [name, queues] of Object.entries(PROGRESS_QUEUES)) {
+        let remaining = 0;
+        for (const queue of queues) {
+          const { active, waiting, delayed } = await this.jobRepository.getJobCounts(queue);
+          remaining += active + waiting + delayed;
+        }
+        this.progressTracker.update(name, remaining);
       }
       await this.serverInfoRepository.sendHostProgress(usageUrl, this.getProgress());
     } catch (error) {

@@ -130,10 +130,11 @@ export const suggestLocation = ({ drives, userFolder }, folders) => {
 };
 
 /** Shares the memory and processor threads the user allows between the programs Immich is made of. */
-export const planResources = ({ cpus, memoryMb }) => {
+export const planResources = ({ cpus, memoryMb, hasAi }) => {
   const share = (fraction, least, most) => Math.round(Math.min(most, Math.max(least, memoryMb * fraction)));
   // A large photo needs up to about 768 MB while its previews are made.
-  const photosAtOnce = Math.max(1, Math.min(cpus - 1, Math.floor((memoryMb - 2048) / 768), 12));
+  const photosAtOnce = Math.max(1, Math.min(cpus - 1, Math.floor((memoryMb - (hasAi ? 4096 : 2048)) / 768), 12));
+  const analysedAtOnce = String(Math.max(1, Math.min(2, Math.floor(cpus / 4))));
   return {
     database: {
       shared_buffers: `${share(0.125, 128, 2048)}MB`,
@@ -148,6 +149,8 @@ export const planResources = ({ cpus, memoryMb }) => {
       UV_THREADPOOL_SIZE: String(Math.max(4, cpus)),
       IMMICH_CONFIG_JOB_THUMBNAIL_GENERATION_CONCURRENCY: String(photosAtOnce),
       IMMICH_CONFIG_JOB_METADATA_EXTRACTION_CONCURRENCY: String(Math.max(1, Math.min(cpus, 5))),
+      IMMICH_CONFIG_JOB_SMART_SEARCH_CONCURRENCY: analysedAtOnce,
+      IMMICH_CONFIG_JOB_FACE_DETECTION_CONCURRENCY: analysedAtOnce,
     },
   };
 };

@@ -104,7 +104,7 @@ export type HostUsage = z.infer<typeof HostUsageSchema>;
 export const parseHostUsage = (value: unknown): HostUsage | undefined => HostUsageSchema.safeParse(value).data;
 
 const HostProgressNameSchema = z
-  .enum(['imports', 'thumbnails', 'videos'])
+  .enum(['imports', 'thumbnails', 'videos', 'ai'])
   .describe('Kind of work')
   .meta({ id: 'HostProgressName' });
 

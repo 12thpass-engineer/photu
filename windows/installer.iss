@@ -11,7 +11,7 @@ AppName=Photu
 AppVersion=4.0.1
 AppVerName=Photu
 VersionInfoVersion=4.0.1.0
-AppPublisherURL=https://github.com/12thpassengineer/photu
+AppPublisherURL=https://github.com/12thpass-engineer/photu
 DefaultDirName={autopf}\Photu
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -41,6 +41,7 @@ Type: filesandordirs; Name: "{app}\server"
 Type: filesandordirs; Name: "{app}\build"
 Type: filesandordirs; Name: "{app}\runtime"
 Type: filesandordirs; Name: "{app}\ui"
+Type: filesandordirs; Name: "{app}\postgres"
 ; the name before it was Photu
 Type: files; Name: "{app}\Immich.exe"
 Type: files; Name: "{app}\Immich.exe.config"
@@ -63,4 +64,5 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Filename: "{app}\Photu.exe"; Description: "Open Photu"; Flags: nowait postinstall skipifsilent
 
 [Messages]
+InstallingLabel=Photu is being installed. This can take a few minutes, because your antivirus checks every file.
 ConfirmUninstall=Remove Photu from this PC?%n%nYour photos and Photu's database stay where they are.

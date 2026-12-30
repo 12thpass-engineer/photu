@@ -59,6 +59,16 @@ writeFileSync(process.argv[2], JSON.stringify({ image: all.filter((extension) =>
 Set-Content "$Parts\media-types.mjs" $list
 node "$Parts\media-types.mjs" "$App\runtime\media-types.json"
 
+# what is only for people who write programs: notes, types, maps for debugging, and source code that is already built
+$before = (Get-ChildItem "$App\server\node_modules", "$App\postgres" -Recurse -File).Count
+Get-ChildItem "$App\server\node_modules" -Recurse -File |
+  Where-Object { $_.Name -match '\.(map|ts|mts|cts|tsx|flow|markdown|md|c|cc|cpp|h|hpp|gyp|gypi|tsbuildinfo)$' -and $_.Name -notmatch 'licen[cs]e|copying|notice' } |
+  Remove-Item -Force
+foreach ($part in 'include', 'doc', 'share\doc', 'share\locale', 'share\man', 'symbols') {
+  Remove-Item "$App\postgres\$part" -Recurse -Force -ErrorAction SilentlyContinue
+}
+'{0:n0} of {1:n0} files left out' -f ($before - (Get-ChildItem "$App\server\node_modules", "$App\postgres" -Recurse -File).Count), $before
+
 # licences
 Copy-Item "$repository\LICENSE" "$App\licenses\Immich.txt"
 Copy-Item "$repository\windows\THIRD-PARTY.md" "$App\licenses"

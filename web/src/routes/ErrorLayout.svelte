@@ -55,13 +55,13 @@
         </CardBody>
 
         <CardFooter class="items-start">
-          <Link href="https://github.com/12thpassengineer/photu#readme" class="flex grow basis-0 justify-center">
+          <Link href="https://github.com/12thpass-engineer/photu#readme" class="flex grow basis-0 justify-center">
             <VStack>
               <Icon icon={mdiMessage} size="24" />
               <Text size="small" class="text-center">{$t('get_help')}</Text>
             </VStack>
           </Link>
-          <Link href="https://github.com/12thpassengineer/photu/releases" class="flex grow basis-0 justify-center">
+          <Link href="https://github.com/12thpass-engineer/photu/releases" class="flex grow basis-0 justify-center">
             <VStack>
               <Icon icon={mdiPartyPopper} size="24" />
               <Text size="small" class="text-center">{$t('read_changelog')}</Text>

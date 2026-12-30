@@ -17,6 +17,7 @@
     [HostProgressName.Imports]: $t('work_progress_imports'),
     [HostProgressName.Thumbnails]: $t('work_progress_thumbnails'),
     [HostProgressName.Videos]: $t('work_progress_videos'),
+    [HostProgressName.Ai]: $t('work_progress_ai'),
   });
 
   const thresholds = [

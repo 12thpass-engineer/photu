@@ -2487,6 +2487,7 @@
   "when": "When",
   "width": "Width",
   "wifi_name": "Wi-Fi Name",
+  "work_progress_ai": "Looking at photos with AI",
   "work_progress_count": "{completed, number} done, {remaining, number} left",
   "work_progress_imports": "Reading new photos",
   "work_progress_thumbnails": "Making thumbnails",
