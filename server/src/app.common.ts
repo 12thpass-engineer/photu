@@ -62,7 +62,9 @@ export async function configureExpress(
   app.setGlobalPrefix('api', { exclude: excludePaths });
   app.useWebSocketAdapter(new WebSocketAdapter(app));
 
-  useSwagger(app, { write: configRepository.isDev() && permitSwaggerWrite });
+  if (configRepository.isDev()) {
+    useSwagger(app, { write: permitSwaggerWrite });
+  }
 
   if (existsSync(resourcePaths.web.root)) {
     // copied from https://github.com/sveltejs/kit/blob/679b5989fe62e3964b9a73b712d7b41831aa1f07/packages/adapter-node/src/handler.js#L46

@@ -203,7 +203,11 @@ await page.getByLabel('Email').fill('admin@example.com');
 await page.getByLabel('Password, at least 8 characters').fill('admin-password');
 await page.getByLabel('Password again').fill('admin-password');
 await page.getByRole('button', { name: 'Create account' }).click();
-await heading(page, 'Photu is running', 600_000);
+await heading(page, 'Thank you for giving Photu a try', 600_000);
+assert.equal(await page.locator('.place').count(), 4);
+await checkLayout(page, 'Thank you');
+await page.getByRole('button', { name: 'Go to Photu' }).click();
+await heading(page, 'Photu is running');
 await page.getByRole('heading', { name: 'Connect a phone' }).waitFor();
 await page.getByRole('heading', { name: 'Resource usage' }).waitFor();
 assert.match(await page.locator('.usage').innerText(), /Processor\s+\d+%[\s\S]*Memory\s+\d+%, [\d.]+ (GB|MB)/);
@@ -249,6 +253,23 @@ assert.equal((await callHost('getPhoneAccess')).result.isAllowed, true);
 assert.equal(powershell("(Get-NetFirewallRule -DisplayName Photu | Get-NetFirewallApplicationFilter).Program"), path.join(app, 'node', 'node.exe'));
 powershell('Remove-NetFirewallRule -DisplayName Photu');
 ok('phones can be allowed through Windows Firewall');
+
+// follow and contact
+const { links } = (await callHost('getAbout')).result;
+assert.deepEqual(
+  [links.youtube, links.instagram, links.whatsapp, links.github],
+  [
+    'https://www.youtube.com/channel/UCo1Ta7sBUs5FEEVvR397ylA',
+    'https://www.instagram.com/12thpass_engineer/',
+    'https://whatsapp.com/channel/0029VbCWIHw5Ui2XRRfOIW2v',
+    'https://github.com/12thpass-engineer',
+  ],
+);
+assert.ok((await callHost('openLink', { name: 'https://example.com' })).error, 'only the known pages can be opened');
+await page.getByRole('button', { name: 'Contact', exact: true }).click();
+await page.getByText('Made by 12thPass Engineer').waitFor();
+await checkLayout(page, 'Contact');
+ok('the contact page has the right links, and no other address can be opened');
 
 // tray and startup
 assert.equal(startupEntry(), `"${program}" --background`);

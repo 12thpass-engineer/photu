@@ -1,4 +1,5 @@
 import { call, on } from './bridge.js';
+import { showThanks } from './contact.js';
 import { ask } from './dialogs.js';
 import { h, icon } from './parts.js';
 import { PAGES, lockedPage } from './pages.js';
@@ -18,6 +19,8 @@ on('state', (state) => {
 });
 
 let refreshPages = () => {};
+let openPage = () => {};
+on('showPage', ({ name }) => openPage(name));
 on('lockChanged', async () => {
   if (store.status && !isQuitting) {
     store.status = await call('load');
@@ -65,6 +68,7 @@ const showPages = () => {
     ),
   );
   refreshPages = () => open(current);
+  openPage = (name) => open(PAGES.find((page) => page.name === name) ?? current);
   open(current);
 };
 
@@ -108,6 +112,10 @@ const start = async () => {
   const needsAccount = store.status.state.phase === 'ready' && store.status.hasAdmin === false;
   if (store.status.setupComplete && !needsAccount) {
     showPages();
+    const wanted = await call('takeWantedPage');
+    if (wanted) {
+      openPage(wanted);
+    }
     return;
   }
   await showSetup({
@@ -115,11 +123,11 @@ const start = async () => {
     onOpen: async () => {
       void call('start').catch(() => {}); // the state event says what went wrong
       store.status = await call('load');
-      showPages();
+      await showThanks(showPages);
     },
     onDone: async ({ problems }) => {
       store.status = await call('load');
-      showPages();
+      await showThanks(showPages);
       if (problems.length > 0) {
         await ask({ title: 'Some folders were not added', text: problems.join('\n'), buttons: [{ label: 'OK', kind: 'primary' }] });
       }

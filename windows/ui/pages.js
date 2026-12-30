@@ -1,6 +1,7 @@
 // The pages after setup.
 import { call, on } from './bridge.js';
 import { aiChoices, backgroundChoices, performanceChoices } from './choices.js';
+import { contactPage } from './contact.js';
 import { askFirst } from './dialogs.js';
 import { createUnlockForm, createVaultSettings } from './vault.js';
 import { actionButton, checkbox, createDriveMap, createLimitControl, count, createReport, describePhotos, h, size } from './parts.js';
@@ -506,4 +507,5 @@ export const PAGES = [
   { name: 'AI features', icon: 'ai', isPrivate: true, render: aiPage },
   { name: 'Background', icon: 'background', isPrivate: true, render: backgroundPage },
   { name: 'Security', icon: 'lock', isPrivate: true, render: securityPage },
+  { name: 'Contact', icon: 'contact', render: contactPage },
 ];

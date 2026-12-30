@@ -417,6 +417,7 @@ export class Services {
         NODE_ENV: 'production',
         NO_COLOR: 'true',
         IMMICH_PORT: String(port),
+        IMMICH_CONFIG_NEW_VERSION_CHECK_ENABLED: 'false', // it is about Immich, not about Photu
         IMMICH_THIRD_PARTY_SOURCE_URL: REPOSITORY,
         IMMICH_THIRD_PARTY_DOCUMENTATION_URL: `${REPOSITORY}#readme`,
         IMMICH_THIRD_PARTY_SUPPORT_URL: REPOSITORY,

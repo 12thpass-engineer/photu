@@ -183,6 +183,9 @@ const answers = {
   openImmich: () => {},
   openFolder: () => {},
   openNetworkSettings: () => {},
+  getAbout: () => ({ version: 'test 3', links: { youtube: '', instagram: '', whatsapp: '', github: '', ...(query.has('website') && { feedback: '#', updates: '#', privacy: '#' }) } }),
+  openLink: ({ name }) => console.log('opens', name),
+  takeWantedPage: () => query.get('page'),
   closeWindow: () => {},
   quit: () => emit('quitting', {}),
 };

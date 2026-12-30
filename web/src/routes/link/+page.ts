@@ -24,7 +24,7 @@ export const load = (({ url }) => {
     }
 
     case LinkTarget.BACKUPS: {
-      return redirect(307, Route.backups());
+      return redirect(307, Route.systemMaintenance());
     }
 
     case LinkTarget.VIEW_ASSET: {

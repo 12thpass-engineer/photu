@@ -87,7 +87,7 @@ export const aiChoices = (ai, onChange = () => {}) => {
     h(
       'p',
       { class: 'notice' },
-      'Going through your photos can slow this PC down for hours the first time, and needs more memory. 16 GB is comfortable. A graphics card is not needed.',
+      'This can slow this PC down for hours while it goes through your photos. It works best on a powerful processor with 16 GB of memory. It does not use the graphics card.',
     ),
   );
   faces.hidden = !ai.isOn;
@@ -97,7 +97,7 @@ export const aiChoices = (ai, onChange = () => {}) => {
     checkbox(
       {
         label: 'Download the AI features',
-        note: 'Search photos by what is in them, find duplicates and read text in pictures. Downloads about 1.5 GB and needs about 4 GB of space. Everything stays on this PC.',
+        note: 'Search photos by what is in them, find duplicates and read text in pictures. Downloads about 1.5 GB and needs about 6 GB of space. Everything stays on this PC.',
         checked: ai.isOn,
       },
       (isOn) => {

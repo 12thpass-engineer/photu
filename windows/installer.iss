@@ -62,6 +62,11 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\Photu.exe"; Description: "Open Photu"; Flags: nowait postinstall skipifsilent
+; the same addresses as in host\Links.cs
+Filename: "https://www.youtube.com/channel/UCo1Ta7sBUs5FEEVvR397ylA"; Description: "Follow 12thPass Engineer on YouTube"; Flags: shellexec nowait postinstall skipifsilent unchecked
+Filename: "https://www.instagram.com/12thpass_engineer/"; Description: "Follow on Instagram"; Flags: shellexec nowait postinstall skipifsilent unchecked
+Filename: "https://whatsapp.com/channel/0029VbCWIHw5Ui2XRRfOIW2v"; Description: "Join the WhatsApp channel"; Flags: shellexec nowait postinstall skipifsilent unchecked
+Filename: "https://github.com/12thpass-engineer"; Description: "See 12thPass Engineer on GitHub"; Flags: shellexec nowait postinstall skipifsilent unchecked
 
 [Messages]
 InstallingLabel=Photu is being installed. This can take a few minutes, because your antivirus checks every file.

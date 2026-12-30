@@ -24,6 +24,7 @@ const ICONS = {
   background: '\uE7E8',
   lock: '\uE72E',
   ai: '\uE794',
+  contact: '\uE8BD',
   good: '\uE73E',
   warn: '\uE7BA',
   bad: '\uE711',

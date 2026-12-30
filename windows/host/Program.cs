@@ -67,6 +67,7 @@ internal sealed class ImmichApp : ApplicationContext
     private MainWindow? _window;
     private string _phase = "stopped";
     private bool _isQuitting;
+    private string? _wantedPage;
 
     public ImmichApp(string appFolder, string dataFolder, bool startsInBackground, WaitHandle showRequest)
     {
@@ -129,6 +130,7 @@ internal sealed class ImmichApp : ApplicationContext
         var menu = new ContextMenuStrip();
         menu.Items.Add("Open Photu", null, (_, _) => _ = OpenImmich());
         menu.Items.Add("Settings", null, (_, _) => ShowWindow());
+        menu.Items.Add("Follow and contact", null, (_, _) => ShowPage("Contact"));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Quit Photu", null, (_, _) => Quit());
         menu.Items[0].Font = new Font(menu.Font, FontStyle.Bold);
@@ -170,6 +172,20 @@ internal sealed class ImmichApp : ApplicationContext
             _window.WindowState = FormWindowState.Normal;
         }
         _window.Activate();
+    }
+
+    /// <summary>Opens the window at one of its pages. A new window asks for the name once it has loaded.</summary>
+    private void ShowPage(string name)
+    {
+        if (_window is { IsPageReady: true })
+        {
+            _window.Send(new { @event = "showPage", data = new { name } });
+        }
+        else
+        {
+            _wantedPage = name;
+        }
+        ShowWindow();
     }
 
     /// <summary>Removes the window instead of hiding it, which gives its memory back to Windows.</summary>
@@ -325,6 +341,18 @@ internal sealed class ImmichApp : ApplicationContext
                     Process.Start("explorer.exe", $"\"{folder.TrimEnd('\\')}\"");
                 }
                 return null;
+
+            case "getAbout":
+                return Links.Describe();
+
+            case "openLink":
+                Links.Open(parameters.Text("name"));
+                return null;
+
+            case "takeWantedPage":
+                var wantedPage = _wantedPage;
+                _wantedPage = null;
+                return wantedPage;
 
             case "openNetworkSettings":
                 Process.Start(new ProcessStartInfo("ms-settings:network-status") { UseShellExecute = true });
