@@ -277,13 +277,15 @@ await page.getByText('Made by 12thPass Engineer').waitFor();
 await checkLayout(page, 'Contact');
 ok('the contact page has the right links, and no other address can be opened');
 
+const closeBrowsers = () => powershell('Get-Process msedge, chrome, firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; exit 0');
+
 /** Presses a button, and looks for its address in the browser that Windows starts. */
 const checkOpens = async (name, address) => {
-  powershell('Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue');
+  closeBrowsers();
   await page.getByRole('button', { name }).click();
   await until(
     `${address} to open`,
-    () => powershell(`@(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and "$($_.CommandLine)".Contains('${address}') }).Count`) !== '0',
+    () => powershell(`@(Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'msedge.exe', 'chrome.exe', 'firefox.exe' -and "$($_.CommandLine)".Contains('${address}') }).Count`) !== '0',
     30,
   );
 };
@@ -300,7 +302,7 @@ for (const [name, address] of [
 }
 await page.getByRole('button', { name: 'Home', exact: true }).click();
 await checkOpens('Share your opinion', links.feedback);
-powershell('Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue');
+closeBrowsers();
 ok('every link opens its own page in the browser');
 
 // tray and startup
