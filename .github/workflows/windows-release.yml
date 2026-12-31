@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Name of the release, such as windows-test-1
+        description: Name of the release, such as Photu_v2
         required: true
         type: string
 permissions:
@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           # The number the app shows and sends with feedback has to be the number of this release.
-          grep -q "Version = \"test ${TAG##*-}\";" windows/host/Links.cs
+          grep -q "Version = \"version ${TAG#Photu_v}\";" windows/host/Links.cs
           read -r run commit < <(gh run list --repo "$GITHUB_REPOSITORY" --workflow windows-app.yml --status success --limit 1 --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
           # The installer has to be made from exactly the code that this tag publishes.
           git diff --stat --exit-code "$commit" HEAD -- windows server web native packages i18n open-api design machine-learning/immich_ml pnpm-lock.yaml ':!windows/images' ':!windows/checks' ':!windows/RELEASE.md'
@@ -40,5 +40,5 @@ jobs:
           fi
           sum=$(sha256sum Photu-Setup.exe | cut -d' ' -f1)
           { cat windows/RELEASE.md; printf '\nSHA-256 of the installer: `%s`\n' "$sum"; } > notes.md
-          [[ "$TAG" =~ ^windows-test-[0-9]+$ ]]
-          gh release create "$TAG" Photu-Setup.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Photu test version ${TAG##*-}" --notes-file notes.md
+          [[ "$TAG" =~ ^Photu_v[0-9]+$ ]]
+          gh release create "$TAG" Photu-Setup.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Photu version ${TAG#Photu_v}" --notes-file notes.md

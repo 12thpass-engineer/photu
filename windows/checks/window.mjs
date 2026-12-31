@@ -258,7 +258,7 @@ ok('phones can be allowed through Windows Firewall');
 // follow and contact
 const { version, links } = (await callHost('getAbout')).result;
 const website = 'https://12thpass-engineer.darsan.co.in';
-assert.match(version, /^test \d+$/);
+assert.match(version, /^version \d+$/);
 assert.deepEqual(
   [links.feedback, links.updates, links.privacy, links.youtube, links.instagram, links.whatsapp, links.github],
   [
