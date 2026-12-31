@@ -4,11 +4,11 @@
 
 Photu is built on the open-source photo server [Immich](https://github.com/immich-app/immich). It is packed as a normal Windows app, with extra features for people who already have folders full of photos.
 
-### [Download for Windows](https://github.com/12thpassengineer/photu/releases/latest/download/Photu-Setup.exe)
+### [Download for Windows](https://github.com/12thpass-engineer/photu/releases/latest/download/Photu-Setup.exe)
 
-Free, and you don't need a GitHub account. [What's in this version](https://github.com/12thpassengineer/photu/releases/latest)
+Free, and you don't need a GitHub account. [What's in this version](https://github.com/12thpass-engineer/photu/releases/latest)
 
-> **This is a test version.** Try it with copies of your photos first, and always keep a backup on another drive.
+> **Always keep another backup of your photos,** on a different drive.
 
 ![The app while it runs: the address for your phone, and what it uses of the PC](windows/images/6-home.png)
 
@@ -27,7 +27,7 @@ A graphics card is optional. It makes converting videos faster.
 
 ## Install it
 
-1. **[Download the installer](https://github.com/12thpassengineer/photu/releases/latest/download/Photu-Setup.exe)** and open it.
+1. **[Download the installer](https://github.com/12thpass-engineer/photu/releases/latest/download/Photu-Setup.exe)** and open it.
 2. Windows may say **"Windows protected your PC"**, because the installer isn't signed yet. Choose **More info**, then **Run anyway**. The release page has a checksum if you want to verify your download.
 3. Follow the installer. It doesn't need an administrator password.
 
