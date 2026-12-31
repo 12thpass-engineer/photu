@@ -15,6 +15,7 @@ internal static class Links
 
     private static readonly Dictionary<string, string> Pages = new()
     {
+        ["website"] = $"{Website}/",
         ["youtube"] = "https://www.youtube.com/channel/UCo1Ta7sBUs5FEEVvR397ylA",
         ["instagram"] = "https://www.instagram.com/12thpass_engineer/",
         ["whatsapp"] = "https://whatsapp.com/channel/0029VbCWIHw5Ui2XRRfOIW2v",

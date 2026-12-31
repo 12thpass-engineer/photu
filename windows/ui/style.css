@@ -771,6 +771,10 @@ dialog p {
   list-style: none;
 }
 
+.places > :first-child {
+  grid-column: 1 / -1;
+}
+
 .place {
   display: flex;
   align-items: center;

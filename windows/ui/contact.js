@@ -3,6 +3,7 @@ import { call } from './bridge.js';
 import { actionButton, createReport, h } from './parts.js';
 
 const PLACES = [
+  { name: 'website', label: 'Website', note: '12thpass-engineer.darsan.co.in' },
   { name: 'youtube', label: 'YouTube', note: 'Videos and guides' },
   { name: 'instagram', label: 'Instagram', note: '@12thpass_engineer' },
   { name: 'whatsapp', label: 'WhatsApp channel', note: 'News on your phone' },

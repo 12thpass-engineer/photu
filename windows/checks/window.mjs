@@ -260,11 +260,12 @@ const { version, links } = (await callHost('getAbout')).result;
 const website = 'https://12thpass-engineer.darsan.co.in';
 assert.match(version, /^version \d+$/);
 assert.deepEqual(
-  [links.feedback, links.updates, links.privacy, links.youtube, links.instagram, links.whatsapp, links.github],
+  [links.feedback, links.updates, links.privacy, links.website, links.youtube, links.instagram, links.whatsapp, links.github],
   [
     `${website}/feedback?version=${encodeURIComponent(version)}`,
     `${website}/updates?version=${encodeURIComponent(version)}`,
     `${website}/privacy`,
+    `${website}/`,
     'https://www.youtube.com/channel/UCo1Ta7sBUs5FEEVvR397ylA',
     'https://www.instagram.com/12thpass_engineer/',
     'https://whatsapp.com/channel/0029VbCWIHw5Ui2XRRfOIW2v',
@@ -293,6 +294,7 @@ for (const [name, address] of [
   ['Send feedback', links.feedback],
   ['Get update emails', links.updates],
   ['Privacy', links.privacy],
+  [/^Website/, links.website],
   [/^YouTube/, links.youtube],
   [/^Instagram/, links.instagram],
   [/^WhatsApp/, links.whatsapp],
