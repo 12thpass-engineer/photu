@@ -10,7 +10,7 @@ Photu is built on the open-source photo server [Immich](https://github.com/immic
 
 Free, and you don't need a GitHub account. [What's in this version](https://github.com/12thpass-engineer/photu/releases/latest)
 
-> **This is a test version.** Try it with copies of your photos first, and always keep a backup on another drive.
+> **Always keep another backup of your photos,** on a different drive.
 
 ![The app while it runs: the address for your phone, and what it uses of the PC](windows/images/6-home.png)
 
