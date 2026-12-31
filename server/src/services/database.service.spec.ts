@@ -1,5 +1,5 @@
 import { EXTENSION_NAMES } from 'src/constants.js';
-import { DatabaseExtension, VectorIndex } from 'src/enum.js';
+import { DatabaseExtension, DatabaseLock, VectorIndex } from 'src/enum.js';
 import { DatabaseService } from 'src/services/database.service.js';
 import type { VectorExtension } from 'src/types.js';
 import { envData, mockEnvData } from 'test/repositories/config.repository.mock.js';
@@ -359,6 +359,27 @@ describe(DatabaseService.name, () => {
       expect(mocks.database.dropExtension).toHaveBeenCalledExactlyOnceWith(DatabaseExtension.VectorChord);
       expect(mocks.logger.warn).toHaveBeenCalledTimes(1);
       expect(mocks.logger.warn.mock.calls[0][0]).toContain('DROP EXTENSION vchord');
+    });
+
+    it('should not check for schema drift while the search table is being resized', async () => {
+      const held: DatabaseLock[] = [];
+      mocks.database.withLock.mockImplementation(async (lock, callback) => {
+        held.push(lock);
+        try {
+          return await callback();
+        } finally {
+          held.splice(held.indexOf(lock), 1);
+        }
+      });
+      mocks.database.getSchemaDrift.mockImplementation(() => {
+        expect(held).toContain(DatabaseLock.CLIPDimSize);
+        return Promise.resolve({ items: [], asSql: () => [], asHuman: () => [] });
+      });
+
+      await expect(sut.onBootstrap()).resolves.toBeUndefined();
+
+      expect(mocks.database.getSchemaDrift).toHaveBeenCalledTimes(1);
+      expect(held).toEqual([]);
     });
 
     it(`should not try to drop pgvector when using vectorchord`, async () => {
