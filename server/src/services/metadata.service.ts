@@ -238,9 +238,8 @@ export class MetadataService extends BaseService {
     }
 
     const isRaw = asset.type === AssetType.Image && mimeTypes.isRaw(asset.originalPath);
-    const [exifResult, stats, dimensions] = await Promise.all([
-      this.getExifTags(asset),
-      this.storageRepository.stat(asset.originalPath),
+    const [{ exifResult, stats }, dimensions] = await Promise.all([
+      this.readUnmoved(asset),
       // The EXIF dimensions of RAW files are unreliable as they can hold the size of a preview or padding
       isRaw ? this.mediaRepository.getImageMetadata(asset.originalPath).catch(() => null) : null,
     ]);
@@ -571,6 +570,12 @@ export class MetadataService extends BaseService {
     );
 
     return candidates;
+  }
+
+  private async readUnmoved(asset: { originalPath: string; files: AssetFile[]; type: AssetType }) {
+    const exifResult = await this.getExifTags(asset);
+    const stats = await this.storageRepository.stat(asset.originalPath);
+    return { exifResult, stats };
   }
 
   private async getExifTags(asset: { originalPath: string; files: AssetFile[]; type: AssetType }) {

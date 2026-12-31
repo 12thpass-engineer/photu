@@ -190,6 +190,27 @@ describe(MetadataService.name, () => {
       expect(mocks.asset.update).not.toHaveBeenCalled();
     });
 
+    it('should not save anything when the file is moved while it is read', async () => {
+      const asset = AssetFactory.from().file({ type: AssetFileType.Sidecar }).build();
+      mocks.assetJob.getForMetadataExtraction.mockResolvedValue(getForMetadataExtraction(asset));
+      let isMoved = false;
+      mocks.metadata.readTags.mockReset();
+      mocks.metadata.readTags.mockImplementation(async () => {
+        await new Promise((resolve) => setImmediate(resolve));
+        isMoved = true;
+        return {};
+      });
+      const stats = await mocks.storage.stat(asset.originalPath);
+      mocks.storage.stat.mockImplementation(() =>
+        isMoved ? Promise.reject(new Error('ENOENT')) : Promise.resolve(stats),
+      );
+
+      await expect(sut.handleMetadataExtraction({ id: asset.id })).rejects.toThrow('ENOENT');
+
+      expect(mocks.asset.upsertExif).not.toHaveBeenCalled();
+      expect(mocks.asset.update).not.toHaveBeenCalled();
+    });
+
     it.each(['CreationDate', 'DateTimeOriginal'] as const)('should prefer %s from a sidecar file', async (tag) => {
       const originalDate = new Date('2023-11-21T16:13:17.517Z');
       const sidecarDate = new Date('2022-01-01T00:00:00.000Z');
