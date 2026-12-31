@@ -204,7 +204,7 @@ await page.getByLabel('Password, at least 8 characters').fill('admin-password');
 await page.getByLabel('Password again').fill('admin-password');
 await page.getByRole('button', { name: 'Create account' }).click();
 await heading(page, 'Thank you for giving Photu a try', 600_000);
-assert.equal(await page.locator('.place').count(), 4);
+assert.equal(await page.locator('.place').count(), 5);
 await checkLayout(page, 'Thank you');
 await page.getByRole('button', { name: 'Go to Photu' }).click();
 await heading(page, 'Photu is running');
